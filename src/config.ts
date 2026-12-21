@@ -39,8 +39,8 @@ export const CAMPUS = {
 
 /** Pre-filled demo student (onboarding lets you change it). */
 export const DEMO_USER = {
-  name: 'Aarav',
-  email: `aarav_2301cs12@${CAMPUS.emailDomain}`,
+  name: 'Anish',
+  email: `anish_2301mc40@${CAMPUS.emailDomain}`,
   otp: '482913',
   defaultHostelId: 'aryabhatta',
 };

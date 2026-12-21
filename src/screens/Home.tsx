@@ -124,7 +124,7 @@ export default function Home() {
           </div>
           <div className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-brand to-amber-400 text-[15px] font-extrabold text-white">{profile!.name[0]}</div>
         </div>
-        <div className="mt-3 flex items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <RewardsBadge className="whitespace-nowrap" />
           <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand">
             <Ticket size={12} /> Pass · {passCredits} left

@@ -66,7 +66,7 @@ function DemoSidebar() {
   const { screen, resetDemo } = useStore();
   const idx = JOURNEY.findIndex((j) => j.screen.includes(screen));
   return (
-    <aside className="hidden w-[280px] shrink-0 xl:block">
+    <aside className="no-scrollbar hidden max-h-[var(--stage-h)] w-[280px] shrink-0 overflow-y-auto xl:block">
       <div className="flex items-center gap-2.5">
         <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand text-lg font-extrabold text-white shadow-[var(--shadow-float)]">M</span>
         <div>
@@ -116,15 +116,15 @@ function MobileAgentButton({ onOpen }: { onOpen: () => void }) {
 function PhoneApp() {
   const [sheet, setSheet] = useState(false);
   return (
-    <div className="flex h-[100dvh] flex-col lg:h-auto lg:min-h-screen">
-      <main className="flex flex-1 items-stretch justify-center lg:items-center lg:gap-10 lg:px-8 lg:py-8">
+    <div className="relative flex h-[100dvh] flex-col lg:min-h-[616px]">
+      <main className="flex flex-1 items-stretch justify-center lg:items-center lg:gap-8 lg:px-6 xl:gap-10">
         <DemoSidebar />
         <PhoneFrame>
           <ScreenStack />
         </PhoneFrame>
-        <AgentPanel className="hidden h-[844px] w-[400px] shrink-0 lg:flex" />
+        <AgentPanel className="hidden h-[var(--stage-h)] w-[380px] shrink-0 lg:flex xl:w-[400px]" />
       </main>
-      <footer className="hidden pb-5 text-center text-[12px] font-semibold text-subtle lg:block">{APP.footer}</footer>
+      <footer className="absolute inset-x-0 bottom-1.5 hidden text-center text-[11.5px] font-semibold text-subtle lg:block">{APP.footer}</footer>
 
       <MobileAgentButton onOpen={() => setSheet(true)} />
       <AnimatePresence>

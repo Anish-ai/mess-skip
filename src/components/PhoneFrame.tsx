@@ -21,7 +21,7 @@ function StatusBar() {
 /** iPhone-style frame on desktop; full-bleed on real phones. */
 export function PhoneFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="relative h-full w-full lg:h-[844px] lg:w-[400px] lg:shrink-0 lg:rounded-[56px] lg:bg-[#111] lg:p-[11px] lg:shadow-[0_40px_80px_-20px_rgba(40,44,63,0.45),0_0_0_2px_#2c2c2e_inset]">
+    <div className="relative h-full w-full lg:h-[var(--stage-h)] lg:w-[var(--phone-w)] lg:shrink-0 lg:rounded-[56px] lg:bg-[#111] lg:p-[11px] lg:shadow-[0_40px_80px_-20px_rgba(40,44,63,0.45),0_0_0_2px_#2c2c2e_inset]">
       <div className="relative flex h-full w-full flex-col overflow-hidden bg-white lg:rounded-[46px]">
         <div className="hidden lg:block">
           <StatusBar />
