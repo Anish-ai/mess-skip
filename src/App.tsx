@@ -1,7 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, RotateCcw } from 'lucide-react';
-import { useState, type ComponentType } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useState, type ComponentType } from 'react';
+import { Link, Route, Routes } from 'react-router-dom';
+
+const OpsDashboard = lazy(() => import('./business/OpsDashboard'));
+const PartnerView = lazy(() => import('./business/PartnerView'));
+const CouncilReport = lazy(() => import('./business/CouncilReport'));
 import { APP, CAMPUS } from './config';
 import { AgentPanel } from './components/AgentPanel';
 import { PhoneFrame } from './components/PhoneFrame';
@@ -127,6 +131,19 @@ function DemoSidebar() {
       </ul>
       </>}
 
+      <div className="mt-5 text-[11px] font-extrabold uppercase tracking-wider text-subtle">Business side</div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {[
+          ['/ops', 'Campus ops'],
+          ['/partner', 'Partner'],
+          ['/council', 'Mess feedback'],
+        ].map(([to, label]) => (
+          <Link key={to} to={to} className="rounded-lg border border-line bg-white px-2.5 py-1 text-[12px] font-bold text-muted hover:border-brand hover:text-brand">
+            {label} ↗
+          </Link>
+        ))}
+      </div>
+
       <button onClick={resetDemo} className="tap mt-6 flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-[12.5px] font-bold text-muted hover:text-ink">
         <RotateCcw size={14} /> Reset demo
       </button>
@@ -181,10 +198,17 @@ function PhoneApp() {
   );
 }
 
+function Loading() {
+  return <div className="grid min-h-screen place-items-center text-[13px] font-semibold text-muted">Loading…</div>;
+}
+
 export default function App() {
   return (
     <StoreProvider>
       <Routes>
+        <Route path="/ops" element={<Suspense fallback={<Loading />}><OpsDashboard /></Suspense>} />
+        <Route path="/partner" element={<Suspense fallback={<Loading />}><PartnerView /></Suspense>} />
+        <Route path="/council" element={<Suspense fallback={<Loading />}><CouncilReport /></Suspense>} />
         <Route path="*" element={<PhoneApp />} />
       </Routes>
     </StoreProvider>

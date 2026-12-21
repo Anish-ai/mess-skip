@@ -37,6 +37,8 @@ interface Persisted {
   passAutoRenew: boolean;
   dislikes: { dish: string; skips: number }[];
   rules: Record<string, boolean>;
+  /** Anonymous mess ratings: key `${dayIdx}-${meal}` → 1–5 stars. */
+  messRatings: Record<string, number>;
 }
 
 interface State extends Persisted {
@@ -68,6 +70,7 @@ function defaults(): Persisted {
     passAutoRenew: true,
     dislikes: SMART_SKIP.learnedDislikes.map((d) => ({ ...d })),
     rules: Object.fromEntries(SMART_SKIP.autoRules.map((r) => [r.id, r.on])),
+    messRatings: {},
   };
 }
 
@@ -117,9 +120,9 @@ function useStoreValue() {
   const [s, set] = useState<State>(initial);
 
   useEffect(() => {
-    const { profile, votes, passCredits, passPlan, passAutoRenew, dislikes, rules } = s;
-    localStorage.setItem(KEY, JSON.stringify({ profile, votes, passCredits, passPlan, passAutoRenew, dislikes, rules }));
-  }, [s.profile, s.votes, s.passCredits, s.passPlan, s.passAutoRenew, s.dislikes, s.rules]); // eslint-disable-line react-hooks/exhaustive-deps
+    const { profile, votes, passCredits, passPlan, passAutoRenew, dislikes, rules, messRatings } = s;
+    localStorage.setItem(KEY, JSON.stringify({ profile, votes, passCredits, passPlan, passAutoRenew, dislikes, rules, messRatings }));
+  }, [s.profile, s.votes, s.passCredits, s.passPlan, s.passAutoRenew, s.dislikes, s.rules, s.messRatings]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const patch = useCallback((p: Partial<State>) => set((x) => ({ ...x, ...p })), []);
 

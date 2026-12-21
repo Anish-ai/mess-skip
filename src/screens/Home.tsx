@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, ChevronDown, ChevronRight, Clock, Footprints, MapPin, Moon, Sparkles, ThumbsUp, Ticket, Truck, Users, UtensilsCrossed, X } from 'lucide-react';
+import { Bell, ChevronDown, ChevronRight, Clock, Footprints, MapPin, Moon, Sparkles, Star, ThumbsUp, Ticket, Truck, Users, UtensilsCrossed, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { APP, CAMPUS, LATE_NIGHT, MEALS, PRICING } from '../config';
 import { Card, RewardsBadge, SectionTitle } from '../components/ui';
@@ -25,7 +25,7 @@ function useWobble(seed: number) {
 }
 
 function MealCard({ meal, dayIdx, highlight, past }: { meal: MessMealType; dayIdx: number; highlight: boolean; past: boolean }) {
-  const { profile, votes, vote, go } = useStore();
+  const { profile, votes, vote, go, messRatings, patch } = useStore();
   const now = useNow();
   const hostel = getHostel(profile!.hostelId);
   const m = messDay(now)[meal];
@@ -80,6 +80,16 @@ function MealCard({ meal, dayIdx, highlight, past }: { meal: MessMealType; dayId
             </div>
           )}
         </>
+      )}
+      {past && !m.closed && (
+        <div className="mt-3 flex items-center gap-2 rounded-xl bg-canvas px-3 py-2">
+          <span className="flex-1 text-[12px] font-semibold text-muted">{messRatings[key] ? 'Thanks! Shared anonymously with the mess committee' : 'Rate this meal anonymously'}</span>
+          {[1, 2, 3, 4, 5].map((s) => (
+            <button key={s} onClick={() => patch({ messRatings: { ...messRatings, [key]: s } })} aria-label={`${s} stars`} className="tap">
+              <Star size={18} className={s <= (messRatings[key] ?? 0) ? 'text-amber-400' : 'text-line'} fill="currentColor" />
+            </button>
+          ))}
+        </div>
       )}
       {m.closed && (
         <button onClick={() => go('messoff')} className="tap mt-3 flex w-full items-center justify-between rounded-xl bg-fuchsia-50 px-3 py-2.5 text-left text-[12.5px] font-bold text-fuchsia-700">

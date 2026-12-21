@@ -406,3 +406,18 @@ export const DINEOUT_VENUES = [
   { id: 'do-2', name: 'Kanpa Courtyard Kitchen', area: 'Bihta', distanceKm: 3.9, costPerPerson: 199, rating: 4.1, studentDeal: 'Unlimited thali ₹199', slots: ['13:00', '20:00', '21:00'] },
   { id: 'do-3', name: 'The Danapur Social Table', area: 'Danapur', distanceKm: 22, costPerPerson: 399, rating: 4.5, studentDeal: '', slots: ['19:00', '21:30'] },
 ];
+
+/* ── Business views (/ops, /partner, /council) - SAMPLE numbers ───────────── */
+export const OPS = {
+  /** Swiggy's cost of one rider trip from a Bihta kitchen to campus and back. */
+  riderTripCost: 140,
+  /** Swiggy's cost to deliver one non-batched order to campus. */
+  soloOrderCost: 95,
+  /** Sample weekly headline numbers for the pilot hostels. */
+  weeklyOrders: 1284,
+  skipToOrderConversion: 0.38,
+  passHolders: 412,
+  /** Kitchen partner shown by default in /partner. */
+  defaultPartnerId: 'r-litti-adda',
+  partnerSlotCapacity: 40,
+};
