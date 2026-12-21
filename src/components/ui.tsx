@@ -33,7 +33,13 @@ export function Button({
 
 export function Card({ className, children, onClick }: { className?: string; children: ReactNode; onClick?: () => void }) {
   return (
-    <div onClick={onClick} className={cx('rounded-3xl bg-white shadow-[var(--shadow-card)]', onClick && 'tap cursor-pointer', className)}>
+    <div
+      onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onClick()) : undefined}
+      className={cx('rounded-3xl bg-white shadow-[var(--shadow-card)]', onClick && 'tap cursor-pointer', className)}
+    >
       {children}
     </div>
   );

@@ -14,7 +14,7 @@ export default function Confirmation() {
 
   return (
     <div className="no-scrollbar flex h-full flex-col overflow-y-auto bg-white">
-      <div className="relative overflow-hidden bg-gradient-to-b from-success to-[#24c088] px-6 pb-10 pt-12 text-center text-white">
+      <div className="relative shrink-0 overflow-hidden bg-gradient-to-b from-success to-[#24c088] px-6 pb-10 pt-7 text-center text-white">
         {Array.from({ length: 14 }).map((_, i) => (
           <motion.span
             key={i}
@@ -24,20 +24,20 @@ export default function Confirmation() {
             transition={{ duration: 1.8 + (i % 5) * 0.25, delay: (i % 7) * 0.08, ease: 'easeIn' }}
           />
         ))}
-        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 15 }} className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-white text-success shadow-xl">
+        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 15 }} className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white text-success shadow-xl">
           <motion.span initial={{ scale: 0, rotate: -45 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.25 }}>
-            <Check size={42} strokeWidth={3.5} />
+            <Check size={34} strokeWidth={3.5} />
           </motion.span>
         </motion.div>
-        <motion.h2 initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} className="mt-5 text-[26px] font-extrabold">
-          Mess skipped. Meal booked!
+        <motion.h2 initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} className="mt-4 text-[22px] font-extrabold leading-tight">
+          {order.dayOffset ? 'Tomorrow sorted. Meal booked!' : 'Mess skipped. Meal booked!'}
         </motion.h2>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }} className="mt-1 text-[14px] text-white/90">
-          Your {order.pick.dish.name.split(' (')[0]} joins the {hostel.short} {fmtTime(order.slot)} batch
+          Your {order.pick.dish.name.split(' (')[0]} joins {order.dayOffset ? "tomorrow's" : 'the'} {hostel.short} {fmtTime(order.slot)} batch
         </motion.p>
       </div>
 
-      <div className="-mt-5 space-y-3 px-4 pb-6">
+      <div className="relative z-10 -mt-5 space-y-3 px-4 pb-6">
         <Card className="p-4">
           <div className="flex items-center gap-3">
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand">

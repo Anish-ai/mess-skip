@@ -8,7 +8,7 @@
  * Order placement must stay mocked in the prototype.
  */
 import { BATCH_MAX_ETA_MIN, PRICING, RESTAURANTS } from '../config';
-import { computeBill } from '../lib/pricing';
+import { computeBill, computeGroupBill } from '../lib/pricing';
 import type { Bill, Dish, Restaurant } from '../types';
 import { mcpCall } from './mockCall';
 
@@ -28,6 +28,8 @@ export interface SearchParams {
   deliverTo: string;
   vegOnly?: boolean;
   maxPrice?: number;
+  /** HH:MM - only kitchens open at this time (late-night batch). */
+  openAt?: string;
 }
 
 export interface RestaurantSummary {
@@ -44,6 +46,8 @@ interface Cart {
   id: string;
   restaurantId: string;
   dishId: string;
+  /** Extra lines for group carts. */
+  extra?: { dishId: string; qty: number; note?: string }[];
   qty: number;
   coupon?: string;
   batched: boolean;
@@ -68,9 +72,9 @@ export function searchRestaurants(p: SearchParams): Promise<RestaurantSummary[]>
   return mcpCall(
     'food',
     FOOD_TOOLS.searchRestaurants,
-    { query: p.query, deliver_to: p.deliverTo, veg_only: p.vegOnly || undefined, max_price: p.maxPrice },
+    { query: p.query, deliver_to: p.deliverTo, veg_only: p.vegOnly || undefined, max_price: p.maxPrice, open_at: p.openAt },
     () =>
-      RESTAURANTS.filter((r) =>
+      RESTAURANTS.filter((r) => !p.openAt || r.lateNight).filter((r) =>
         r.menu.some((d) => (!p.vegOnly || d.diet === 'veg') && (!p.maxPrice || d.studentPrice <= p.maxPrice + 30)),
       ).map((r) => ({
         id: r.id,
@@ -114,8 +118,33 @@ export function updateCart(p: { restaurantId: string; dishId: string; qty?: numb
   );
 }
 
+/** Multi-item (group) cart: one restaurant, one line per member. */
+export function updateCartItems(p: { restaurantId: string; items: { dishId: string; qty: number; note?: string }[]; batchSize?: number }): Promise<{ cartId: string }> {
+  const r = findRestaurant(p.restaurantId);
+  p.items.forEach((i) => findDish(r, i.dishId));
+  return mcpCall(
+    'food',
+    FOOD_TOOLS.updateCart,
+    { restaurant_id: p.restaurantId, items: p.items.map((i) => ({ id: i.dishId, qty: i.qty })) },
+    () => {
+      const id = `cart_${String(cartSeq++).padStart(3, '0')}`;
+      const [first, ...rest] = p.items;
+      carts.set(id, { id, restaurantId: r.id, dishId: first.dishId, qty: first.qty, extra: rest, batched: true, batchSize: p.batchSize ?? 12 });
+      return { cartId: id };
+    },
+    (c) => `${c.cartId} · ${p.items.length} items · ${r.name}`,
+    0.7,
+  );
+}
+
 function billFor(cart: Cart, payWith: 'pass' | 'upi' = 'upi'): Bill {
-  const dish = findDish(findRestaurant(cart.restaurantId), cart.dishId);
+  const r = findRestaurant(cart.restaurantId);
+  const dish = findDish(r, cart.dishId);
+  if (cart.extra?.length) {
+    const dishes = [dish, ...cart.extra.map((e) => findDish(r, e.dishId))];
+    const { lines, total, savings } = computeGroupBill(dishes, cart.batchSize);
+    return { lines, total, savings };
+  }
   return computeBill({ dish, batched: cart.batched, batchSize: cart.batchSize, couponApplied: !!cart.coupon, payWith });
 }
 

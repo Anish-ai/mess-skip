@@ -7,7 +7,7 @@ import { AgentPanel } from './components/AgentPanel';
 import { PhoneFrame } from './components/PhoneFrame';
 import { useActivity } from './mcp/activityLog';
 import { cx } from './lib/format';
-import { StoreProvider, useStore, type Screen } from './state/store';
+import { StoreProvider, TABS, useStore, type Screen } from './state/store';
 import Checkout from './screens/Checkout';
 import Confirmation from './screens/Confirmation';
 import Home from './screens/Home';
@@ -15,6 +15,13 @@ import MealPicker from './screens/MealPicker';
 import Onboarding from './screens/Onboarding';
 import SlotDrop from './screens/SlotDrop';
 import Tracking from './screens/Tracking';
+import MessPass from './screens/MessPass';
+import GroupSkip from './screens/GroupSkip';
+import SmartSkip from './screens/SmartSkip';
+import Notifications from './screens/Notifications';
+import MessOff from './screens/MessOff';
+import { BottomNav } from './components/BottomNav';
+import { Toast } from './components/Toast';
 
 const SCREENS: Record<Screen, ComponentType> = {
   onboarding: Onboarding,
@@ -24,6 +31,11 @@ const SCREENS: Record<Screen, ComponentType> = {
   checkout: Checkout,
   confirmed: Confirmation,
   tracking: Tracking,
+  pass: MessPass,
+  group: GroupSkip,
+  smart: SmartSkip,
+  notifications: Notifications,
+  messoff: MessOff,
 };
 
 const JOURNEY: { screen: Screen[]; label: string; mcp?: string }[] = [
@@ -36,6 +48,14 @@ const JOURNEY: { screen: Screen[]; label: string; mcp?: string }[] = [
   { screen: ['tracking'], label: 'Batch tracking', mcp: 'track_food_order' },
 ];
 
+const MORE: { screen: Screen; label: string; mcp?: string }[] = [
+  { screen: 'pass', label: 'Mess Pass' },
+  { screen: 'group', label: 'Group skip', mcp: 'shared cart + split' },
+  { screen: 'smart', label: 'Smart skip & auto rules' },
+  { screen: 'messoff', label: 'Sunday mess-off', mcp: 'dineout · book_table' },
+  { screen: 'notifications', label: 'Notifications centre' },
+];
+
 function ScreenStack() {
   const { screen, stack, dir } = useStore();
   const Comp = SCREENS[screen];
@@ -46,14 +66,14 @@ function ScreenStack() {
         custom={dir}
         className="absolute inset-0"
         variants={{
-          enter: (d: number) => ({ x: d > 0 ? '100%' : '-30%', opacity: d > 0 ? 1 : 0.6 }),
+          enter: (d: number) => (d === 0 ? { x: 0, opacity: 0 } : { x: d > 0 ? '100%' : '-30%', opacity: d > 0 ? 1 : 0.6 }),
           center: { x: 0, opacity: 1 },
-          exit: (d: number) => ({ x: d > 0 ? '-30%' : '100%', opacity: d > 0 ? 0.6 : 1, zIndex: d > 0 ? 0 : 1 }),
+          exit: (d: number) => (d === 0 ? { x: 0, opacity: 0, zIndex: 0 } : { x: d > 0 ? '-30%' : '100%', opacity: d > 0 ? 0.6 : 1, zIndex: d > 0 ? 0 : 1 }),
         }}
         initial="enter"
         animate="center"
         exit="exit"
-        transition={{ type: 'tween', ease: [0.32, 0.72, 0, 1], duration: 0.38 }}
+        transition={{ type: 'tween', ease: [0.32, 0.72, 0, 1], duration: dir === 0 ? 0.2 : 0.38 }}
         style={{ zIndex: 1 }}
       >
         <Comp />
@@ -63,7 +83,7 @@ function ScreenStack() {
 }
 
 function DemoSidebar() {
-  const { screen, resetDemo } = useStore();
+  const { screen, resetDemo, go, profile } = useStore();
   const idx = JOURNEY.findIndex((j) => j.screen.includes(screen));
   return (
     <aside className="no-scrollbar hidden max-h-[var(--stage-h)] w-[280px] shrink-0 overflow-y-auto xl:block">
@@ -93,6 +113,20 @@ function DemoSidebar() {
         ))}
       </ol>
 
+      {profile && <>
+      <div className="mt-5 text-[11px] font-extrabold uppercase tracking-wider text-subtle">Loyalty, groups & occasions</div>
+      <ul className="mt-2 space-y-0.5">
+        {MORE.map((m) => (
+          <li key={m.label}>
+            <button onClick={() => go(m.screen, TABS.includes(m.screen) ? { root: true } : undefined)} className={cx('w-full rounded-xl px-3 py-1.5 text-left transition-colors hover:bg-white/70', screen === m.screen && 'bg-white shadow-[var(--shadow-card)]')}>
+              <span className="block text-[12.5px] font-bold">{m.label}</span>
+              {m.mcp && <span className="block font-mono text-[10px] text-brand/80">{m.mcp}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+      </>}
+
       <button onClick={resetDemo} className="tap mt-6 flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-[12.5px] font-bold text-muted hover:text-ink">
         <RotateCcw size={14} /> Reset demo
       </button>
@@ -120,7 +154,13 @@ function PhoneApp() {
       <main className="flex flex-1 items-stretch justify-center lg:items-center lg:gap-8 lg:px-6 xl:gap-10">
         <DemoSidebar />
         <PhoneFrame>
-          <ScreenStack />
+          <div className="relative flex h-full flex-col">
+            <div className="relative flex-1 overflow-hidden">
+              <ScreenStack />
+              <Toast />
+            </div>
+            <BottomNav />
+          </div>
         </PhoneFrame>
         <AgentPanel className="hidden h-[var(--stage-h)] w-[380px] shrink-0 lg:flex xl:w-[400px]" />
       </main>

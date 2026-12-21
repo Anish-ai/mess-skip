@@ -86,6 +86,7 @@ export const MEALS: Record<
   breakfast: { label: 'Breakfast', messTime: '7:30 – 9:30 AM', cutoff: '06:30', slots: ['07:45', '08:15'], slotBaseOrders: [5, 8] },
   lunch: { label: 'Lunch', messTime: '12:30 – 2:30 PM', cutoff: '11:00', slots: ['12:45', '13:15', '13:45'], slotBaseOrders: [10, 12, 7] },
   dinner: { label: 'Dinner', messTime: '7:30 – 9:30 PM', cutoff: '18:00', slots: ['20:00', '20:30', '21:00'], slotBaseOrders: [9, 13, 6] },
+  latenight: { label: 'Late-night', messTime: 'Mess closed', cutoff: '21:30', slots: ['23:00', '23:30'], slotBaseOrders: [11, 5] },
 };
 
 /* ── Pricing ──────────────────────────────────────────────────────────────── */
@@ -147,7 +148,7 @@ export const MESS_MENU: MessDay[] = [
   {
     day: 'Wednesday',
     breakfast: { items: ['Idli sambar', 'Coconut chutney', 'Coffee'], skipPct: 30 },
-    lunch: { items: ['Dal-bhaat', 'Aloo chokha', 'Bhindi fry'], skipPct: 27 },
+    lunch: { items: ['Lauki kofta', 'Arhar dal', 'Rice', 'Roti'], skipPct: 59 },
     dinner: { items: ['Egg curry / Paneer bhurji', 'Rice', 'Roti'], skipPct: 24 },
   },
   {
@@ -159,7 +160,7 @@ export const MESS_MENU: MessDay[] = [
   {
     day: 'Friday',
     breakfast: { items: ['Bread omelette / Bread jam', 'Banana', 'Milk'], skipPct: 21 },
-    lunch: { items: ['Lauki kofta', 'Dal', 'Rice', 'Roti'], skipPct: 57 },
+    lunch: { items: ['Dal-bhaat', 'Aloo chokha', 'Bhindi fry'], skipPct: 27 },
     dinner: { items: ['Chicken curry / Paneer butter masala', 'Rice', 'Roti'], skipPct: 11 },
   },
   {
@@ -191,6 +192,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     id: 'r-kanpa-kitchen',
+    lateNight: true,
     name: 'Kanpa Road Kitchen',
     area: 'Bihta',
     distanceKm: 2.8,
@@ -239,6 +241,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     id: 'r-wok-hostel',
+    lateNight: true,
     name: 'The Hungry Hostel Co.',
     area: 'Bihta',
     distanceKm: 3.6,
@@ -285,6 +288,25 @@ export const RESTAURANTS: Restaurant[] = [
     ],
   },
   {
+    id: 'r-night-owl',
+    name: 'Night Owl Canteen Co.',
+    area: 'Bihta',
+    distanceKm: 3.2,
+    etaMin: 24,
+    rating: 4.2,
+    ratingCount: '1.9K',
+    cuisines: ['Snacks', 'Beverages'],
+    bulkReady: true,
+    lateNight: true,
+    menu: [
+      { id: 'd-no-1', name: 'Masala Maggi + Cold Coffee', desc: 'Double-masala Maggi, veggies, chilled cold coffee', price: 129, studentPrice: 99, diet: 'veg', jain: false, spice: 2, tags: ['studyfuel', 'caffeine', 'quick'], rating: 4.3 },
+      { id: 'd-no-2', name: 'Paneer Kathi Roll + Sweet Lassi', desc: 'Tikka paneer roll, mint mayo, a tall lassi', price: 149, studentPrice: 115, diet: 'veg', jain: false, spice: 2, tags: ['studyfuel', 'filling', 'roll', 'paneer'], rating: 4.4 },
+      { id: 'd-no-3', name: 'Chicken Momos (8) + Masala Chai', desc: 'Steamed chicken momos, fiery chutney, kadak chai', price: 149, studentPrice: 115, diet: 'nonveg', jain: false, spice: 3, tags: ['studyfuel', 'caffeine', 'protein', 'momos'], rating: 4.3 },
+      { id: 'd-no-4', name: 'PB Banana Shake + Grilled Sandwich', desc: 'Peanut-butter banana shake, veg grilled sandwich', price: 139, studentPrice: 105, diet: 'veg', jain: false, spice: 0, tags: ['studyfuel', 'protein', 'light'], rating: 4.1 },
+      { id: 'd-no-5', name: 'Egg Bhurji Pav + Filter Coffee', desc: '3-egg bhurji, 2 butter pav, filter coffee', price: 129, studentPrice: 99, diet: 'nonveg', jain: false, spice: 2, tags: ['studyfuel', 'caffeine', 'protein'], rating: 4.2 },
+    ],
+  },
+  {
     id: 'r-boring-road',
     name: 'Patliputra Tandoor Co.',
     area: 'Patna',
@@ -313,6 +335,66 @@ export const QUICK_PROMPTS = [
   'Bihari - litti chokha please',
   'Jain thali',
 ];
+
+export const LATE_NIGHT_PROMPTS = [
+  'Study fuel under 110',
+  'Caffeine + snack, keep me awake',
+  'Something filling, non-veg',
+  'Light, not too heavy before bed',
+];
+
+/* ── Late-night batch (exam week / fest week) ─────────────────────────────── */
+export const LATE_NIGHT = {
+  title: 'Exam-week 11 PM batch',
+  subtitle: 'Study-fuel combos delivered to your hostel at 11:00 / 11:30 PM',
+  /** Shown as a seasonal tag; swap for the fest that is on. */
+  seasonTag: `End-sems · also runs in ${CAMPUS.fests.tech} & ${CAMPUS.fests.cultural} fest week`,
+};
+
+/* ── Group skip (room / wing orders) ──────────────────────────────────────── */
+export const WING = {
+  name: 'Wing B-2',
+  inviteBase: 'messskip.app/g/',
+};
+/** Friends in the demo user's wing (invented names). */
+export const WING_FRIENDS = [
+  { id: 'f1', name: 'Rohan', room: 'B-204', diet: 'nonveg', spice: 3 },
+  { id: 'f2', name: 'Kunal', room: 'B-207', diet: 'veg', spice: 1 },
+  { id: 'f3', name: 'Vikram', room: 'B-211', diet: 'nonveg', spice: 2 },
+  { id: 'f4', name: 'Harsh', room: 'B-215', diet: 'veg', spice: 2 },
+  { id: 'f5', name: 'Aditya', room: 'B-218', diet: 'veg', spice: 3 },
+] as const;
+
+/* ── Smart skip ───────────────────────────────────────────────────────────── */
+export const SMART_SKIP = {
+  /** Dishes the AI has "learned" the demo user skips (match on mess menu items). */
+  learnedDislikes: [
+    { dish: 'Lauki', skips: 6 },
+    { dish: 'Tinda', skips: 4 },
+    { dish: 'Kadhi', skips: 3 },
+  ],
+  suggestions: ['Karela', 'Bhindi', 'Upma', 'Khichdi'],
+  nudgeTime: '21:00',
+  autoRules: [
+    { id: 'auto-dislike', label: 'Auto pre-book when the mess serves a dish I dislike', sub: "Uses your top AI pick; you'll get a confirm nudge before the cutoff", on: true },
+    { id: 'auto-lab', label: 'Skip lunch on lab days (Tue, Thu)', sub: 'Lab 2–5 PM clashes with mess timing: deliver at 1:15 PM to the hostel', on: false },
+    { id: 'auto-sunday', label: 'Plan Sunday dinner with my wing', sub: 'Mess is closed. The agent proposes a Dineout table on Saturday night', on: true },
+  ],
+};
+
+/* ── Dineout weekend mess-off ─────────────────────────────────────────────── */
+export const MESS_OFF = {
+  budgetOptions: [199, 249, 299, 399],
+  defaultBudget: 249,
+  defaultSlotPref: 'dinner' as 'lunch' | 'dinner',
+};
+
+/* ── Seeded notifications (simulated push) ────────────────────────────────── */
+export const SEED_NOTIFICATIONS = [
+  { kind: 'nudge', minsAgo: 1260, title: "Tomorrow's lunch is lauki kofta 🥒", body: 'Pre-book something better by 11:00 AM? Your top pick is ready.', action: { label: 'Pre-book', screen: 'nudge' } },
+  { kind: 'pass', minsAgo: 300, title: 'Mess Pass: 3 credits left', body: 'Renews Monday. You saved ₹214 this week vs. solo orders.', action: { label: 'View pass', screen: 'pass' } },
+  { kind: 'cutoff', minsAgo: 21, title: 'Dinner pre-book closes at 6:00 PM', body: '68% of your hostel is skipping lauki tonight. Batch delivery is ₹0 right now.', action: { label: 'Pick a meal', screen: 'picker' } },
+] as const;
 
 /* ── Agent activity panel ─────────────────────────────────────────────────── */
 /** Simulated latency (ms) per mock MCP call. */

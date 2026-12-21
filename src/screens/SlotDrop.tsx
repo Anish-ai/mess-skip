@@ -12,13 +12,13 @@ import { useStore } from '../state/store';
 const KIND_ICON = { gate: DoorOpen, locker: Box, main: Warehouse } as const;
 
 export default function SlotDrop() {
-  const { profile, meal, pick, slot, dropPointId, patch, go } = useStore();
+  const { profile, meal, dayOffset, pick, slot, dropPointId, patch, go } = useStore();
   const hostel = getHostel(profile!.hostelId);
   const { slots, slotBaseOrders } = MEALS[meal];
   const drops = dropPointsFor(hostel.id);
 
   const [counts, setCounts] = useState(slotBaseOrders);
-  const selSlot = slot ?? slots[1] ?? slots[0];
+  const selSlot = slot ?? slots[slotBaseOrders.indexOf(Math.max(...slotBaseOrders))];
   const selIdx = slots.indexOf(selSlot);
   const selDrop = dropPointId ?? drops[0].id;
   const drop = drops.find((d) => d.id === selDrop)!;
@@ -45,7 +45,7 @@ export default function SlotDrop() {
 
   return (
     <Screen
-      header={<TopBar title="Slot & drop point" subtitle={`${hostel.name} · pre-book by ${fmtTime(MEALS[meal].cutoff)}`} />}
+      header={<TopBar title="Slot & drop point" subtitle={`${dayOffset ? 'Tomorrow' : 'Today'} · ${hostel.short} · pre-book by ${fmtTime(MEALS[meal].cutoff)}`} />}
       footer={
         <Button className="w-full" onClick={next}>
           Continue · {rupee(bill.total)}

@@ -1,10 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUp, Bot, Check, CircleCheck, Clock, Loader2, Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { MEALS, QUICK_PROMPTS } from '../config';
+import { LATE_NIGHT, LATE_NIGHT_PROMPTS, MEALS, QUICK_PROMPTS } from '../config';
 import { pickMeals } from '../agent/mealPicker';
 import { Card, TopBar, VegMark } from '../components/ui';
-import { getHostel, messDay } from '../lib/campus';
+import { getHostel, messMeal, shiftDay } from '../lib/campus';
 import { useNow } from '../lib/clock';
 import { cx, fmtTime, rupee } from '../lib/format';
 import { useStore, type ChatMsg } from '../state/store';
@@ -80,13 +80,18 @@ function Thinking({ steps }: { steps: string[] }) {
 }
 
 export default function MealPicker() {
-  const { profile, meal, chat, patch, go } = useStore();
+  const { profile, meal, dayOffset, chat, dislikes, patch, go } = useStore();
   const now = useNow();
   const hostel = getHostel(profile!.hostelId);
-  const messItem = messDay(now)[meal].items[0];
+  const late = meal === 'latenight';
+  const messItem = messMeal(shiftDay(now, dayOffset), meal).items[0];
+  const dayWord = dayOffset === 1 ? 'tomorrow' : 'today';
   const slots = MEALS[meal].slots;
-  const midSlot = slots[Math.floor(slots.length / 2)];
-  const batchSize = MEALS[meal].slotBaseOrders[Math.floor(slots.length / 2)] + 1;
+  // Default to the busiest slot: cheapest delivery.
+  const busiest = MEALS[meal].slotBaseOrders.indexOf(Math.max(...MEALS[meal].slotBaseOrders));
+  const midSlot = slots[busiest];
+  const batchSize = MEALS[meal].slotBaseOrders[busiest] + 1;
+  const prompts = late ? LATE_NIGHT_PROMPTS : QUICK_PROMPTS;
 
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -105,7 +110,9 @@ export default function MealPicker() {
         {
           id: msgId++,
           from: 'agent',
-          text: `Hey ${profile!.name}! ${messItem} for ${meal} again? 😅 Tell me what you're craving. I'll find meals under ₹${profile!.budget} that make the ${hostel.short} ${fmtTime(midSlot)} batch.`,
+          text: late
+            ? `Late night, ${profile!.name}? 📚 I'll find study-fuel combos from kitchens open till midnight, on the ${hostel.short} ${fmtTime(midSlot)} batch. What do you need?`
+            : `Hey ${profile!.name}! ${messItem} for ${dayWord}'s ${meal}? 😅 Tell me what you're craving. I'll find meals under ₹${profile!.budget} that make the ${hostel.short} ${fmtTime(midSlot)} batch.`,
         },
       ]);
     }
@@ -125,7 +132,7 @@ export default function MealPicker() {
     const step = (s: string) =>
       setChat((c) => c.map((m) => (m.id === thinkingId && !m.steps?.includes(s) ? { ...m, steps: [...(m.steps ?? []), s] } : m)));
     try {
-      const { picks, relaxed, intent } = await pickMeals(t, profile!, batchSize, step);
+      const { picks, relaxed, intent } = await pickMeals(t, profile!, batchSize, step, { lateNight: late, dislikes: dislikes.map((d) => d.dish) });
       const summary = picks.length
         ? `Found ${picks.length} ${intent.diet === 'nonveg' ? '' : intent.diet === 'jain' ? 'Jain ' : intent.diet + ' '}pick${picks.length > 1 ? 's' : ''}${intent.spice ? `, ${intent.spice}` : ''}, ${relaxed ? `slightly above ₹${intent.maxPrice} (nothing fit under it)` : `all under ₹${intent.maxPrice}`}. Student prices applied.`
         : `I couldn't find anything matching that from batch-ready kitchens. Try a different craving?`;
@@ -145,10 +152,10 @@ export default function MealPicker() {
   return (
     <div className="flex h-full flex-col bg-canvas">
       <TopBar
-        title="AI meal picker"
+        title={late ? 'Late-night picker' : 'AI meal picker'}
         subtitle={
           <>
-            Skipping {meal}: {messItem} · {hostel.short}
+            {late ? `${LATE_NIGHT.title} · ${hostel.short}` : `Skipping ${dayWord}'s ${meal}: ${messItem}`}
           </>
         }
         right={<span className="mr-1 rounded-full bg-brand-50 px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide text-brand">Swiggy MCP</span>}
@@ -186,7 +193,7 @@ export default function MealPicker() {
 
       <div className="border-t border-line/70 bg-white pb-4 pt-2.5">
         <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-2.5">
-          {QUICK_PROMPTS.map((q) => (
+          {prompts.map((q) => (
             <button key={q} disabled={busy} onClick={() => send(q)} className="tap shrink-0 rounded-full border border-brand/30 bg-brand-50 px-3 py-1.5 text-[12.5px] font-semibold text-brand disabled:opacity-50">
               {q}
             </button>
@@ -199,7 +206,7 @@ export default function MealPicker() {
           }}
           className="mx-4 flex items-center gap-2 rounded-2xl border border-line bg-canvas py-1.5 pl-4 pr-1.5"
         >
-          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="e.g. something spicy, veg, under 120" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-subtle" />
+          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={late ? 'e.g. coffee + something filling' : 'e.g. something spicy, veg, under 120'} className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-subtle" />
           <button disabled={busy || !input.trim()} className="tap grid h-9 w-9 place-items-center rounded-xl bg-brand text-white disabled:bg-subtle/40">
             {busy ? <Loader2 size={17} className="animate-spin" /> : <ArrowUp size={18} strokeWidth={2.6} />}
           </button>

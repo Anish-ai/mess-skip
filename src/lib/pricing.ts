@@ -55,3 +55,22 @@ export function computeBill({ dish, batched, batchSize, couponApplied, payWith =
   const soloTotal = dish.price + PRICING.soloDeliveryFee + PRICING.platformFee;
   return { lines, total, savings: Math.max(0, soloTotal - beforeCredit) };
 }
+
+/** Group (shared) cart: one delivery fee for the whole cart, split equally with the platform fee. */
+export function computeGroupBill(dishes: Dish[], batchSize: number) {
+  const itemTotal = dishes.reduce((a, d) => a + d.price, 0);
+  const student = dishes.reduce((a, d) => a + d.studentPrice, 0);
+  const fee = batchFee(batchSize);
+  const platform = PRICING.platformFee;
+  const lines: BillLine[] = [
+    { label: `Item total (${dishes.length} meals)`, amount: itemTotal, kind: 'item' },
+    { label: 'Student Rewards price', amount: student - itemTotal, kind: 'discount' },
+    { label: `Batch delivery (one drop)`, amount: fee, was: PRICING.soloDeliveryFee * dishes.length, kind: 'fee' },
+    { label: 'Platform fee (one cart)', amount: platform, kind: 'fee' },
+  ];
+  const total = student + fee + platform;
+  const sharedPerHead = (fee + platform) / dishes.length;
+  const perMember = dishes.map((d) => Math.round(d.studentPrice + sharedPerHead));
+  const soloTotal = dishes.reduce((a, d) => a + d.price + PRICING.soloDeliveryFee + PRICING.platformFee, 0);
+  return { lines, total, savings: soloTotal - total, perMember } satisfies Bill & { perMember: number[] };
+}

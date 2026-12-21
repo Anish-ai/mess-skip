@@ -32,6 +32,8 @@ const TAG_WORDS: Record<string, string[]> = {
   paneer: ['paneer'],
   roll: ['roll', 'wrap'],
   punjabi: ['punjabi', 'naan', 'butter', 'dal makhani'],
+  studyfuel: ['study', 'exam', 'fuel', 'night', 'awake'],
+  caffeine: ['coffee', 'chai', 'caffeine', 'awake'],
 };
 
 export function parseIntent(text: string, profile: Profile): Intent {
@@ -108,9 +110,11 @@ export async function pickMeals(
   profile: Profile,
   batchSize: number,
   onStep: PickerProgress = () => {},
+  opts: { lateNight?: boolean; dislikes?: string[] } = {},
 ): Promise<{ intent: Intent; picks: MealPick[]; relaxed: boolean }> {
   const hostel = getHostel(profile.hostelId);
   const intent = parseIntent(text, profile);
+  if (opts.lateNight && !intent.tags.includes('studyfuel')) intent.tags.push('studyfuel');
 
   activityLog.note(
     `Intent → ${intent.diet}${intent.spice ? `, ${intent.spice}` : ''}, ≤ ₹${intent.maxPrice}${intent.tags.length ? `, ${intent.tags.join('/')}` : ''} · deliver to ${hostel.short} batch`,
@@ -122,6 +126,7 @@ export async function pickMeals(
     deliverTo: hostel.name,
     vegOnly: intent.diet !== 'nonveg',
     maxPrice: intent.maxPrice,
+    openAt: opts.lateNight ? '23:00' : undefined,
   });
 
   const tooFar = results.filter((r) => !r.batchEligible);
@@ -143,12 +148,17 @@ export async function pickMeals(
   onStep(`Reading menus of ${shortlist.length} kitchens`);
   const menus = await Promise.all(shortlist.map((r) => food.getMenu(r.id)));
 
+  const dl = (opts.dislikes ?? []).map((x) => x.toLowerCase());
+  const disliked = (d: Dish) => dl.some((x) => d.name.toLowerCase().includes(x));
+  const hidden = menus.flat().filter(disliked);
+  if (hidden.length) activityLog.note(`Smart skip: hiding ${hidden.map((d) => d.name.split(' (')[0]).join(', ')} (you usually skip ${dl.filter((x) => hidden.some((d) => d.name.toLowerCase().includes(x))).join(', ')})`);
+
   const scored = (limit: number) =>
     shortlist
       .flatMap((s, i) => {
         const r = RESTAURANTS.find((x) => x.id === s.id)!;
         return menus[i]
-          .filter((d) => dietOk(d, intent.diet) && d.studentPrice <= limit)
+          .filter((d) => dietOk(d, intent.diet) && d.studentPrice <= limit && !disliked(d))
           .map((d) => ({ d, r, ...scoreDish(d, r, intent, profile) }));
       })
       .sort((a, b) => b.score - a.score);
@@ -180,4 +190,66 @@ export async function pickMeals(
 
   activityLog.note(`Done: 3 picks ready, cheapest ₹${Math.min(...picks.map((p) => p.bill.total))} all-in`);
   return { intent, picks, relaxed };
+}
+
+/* ── Group skip: one kitchen, one dish per member ─────────────────────────── */
+
+export interface Member {
+  id: string;
+  name: string;
+  diet: Diet;
+  spice: SpiceLevel;
+}
+
+export interface GroupPlan {
+  restaurant: Restaurant;
+  items: { member: Member; dish: Dish }[];
+  cartId: string;
+}
+
+/** Best dish for one member at a kitchen (diet is a hard rule). */
+export function bestDishFor(m: Member, r: Restaurant, budget: number, exclude?: string, used: Record<string, number> = {}): Dish | null {
+  const profile = { name: m.name, email: '', hostelId: '', diet: m.diet, spice: m.spice, budget };
+  const intent: Intent = { diet: m.diet, dietFromText: false, spice: null, maxPrice: budget, priceFromText: false, tags: [] };
+  const ok = r.menu.filter((d) => dietOk(d, m.diet) && d.studentPrice <= budget && d.id !== exclude);
+  if (!ok.length) return null;
+  // Non-veg eaters lean non-veg; repeats are penalised so the group gets variety.
+  const score = (d: Dish) => scoreDish(d, r, intent, profile).score + (m.diet === 'nonveg' && d.diet === 'nonveg' ? 4 : 0) - (used[d.id] ?? 0) * 4;
+  return ok.map((d) => ({ d, s: score(d) })).sort((a, b) => b.s - a.s)[0].d;
+}
+
+export async function planGroupOrder(members: Member[], hostelName: string, budget: number, batchSize: number): Promise<GroupPlan> {
+  const diets = [...new Set(members.map((m) => m.diet))];
+  activityLog.note(`Group of ${members.length}: ${diets.join(' + ')} · ≤ ₹${budget}/head · need ONE kitchen for a shared cart`);
+  const results = await food.searchRestaurants({ query: 'group meal combos', deliverTo: hostelName, maxPrice: budget });
+  const eligible = results.filter((r) => r.batchEligible);
+  const shortlist = eligible.slice(0, 5);
+  const menus = await Promise.all(shortlist.slice(0, 4).map((r) => food.getMenu(r.id)));
+
+  const ranked = shortlist.slice(0, 4).map((s, i) => {
+    const r = { ...RESTAURANTS.find((x) => x.id === s.id)!, menu: menus[i] };
+    const used: Record<string, number> = {};
+    const picks = members.map((m) => {
+      const d = bestDishFor(m, r, budget, undefined, used);
+      if (d) used[d.id] = (used[d.id] ?? 0) + 1;
+      return d;
+    });
+    const covered = picks.filter(Boolean).length;
+    const avgRating = picks.reduce((a, d) => a + (d?.rating ?? 0), 0) / members.length;
+    return { r, picks, covered, score: covered * 10 + avgRating + r.rating };
+  });
+  ranked.sort((a, b) => b.score - a.score);
+  const best = ranked[0];
+  activityLog.note(
+    `${best.r.name} covers ${best.covered}/${members.length} diets${ranked[1] ? `; ${ranked[1].r.name} covers ${ranked[1].covered}/${members.length}` : ''} → picking ${best.r.name}`,
+  );
+
+  const items = members.map((m, i) => ({ member: m, dish: best.picks[i] ?? best.r.menu[0] }));
+  const { cartId } = await food.updateCartItems({
+    restaurantId: best.r.id,
+    items: items.map((x) => ({ dishId: x.dish.id, qty: 1, note: x.member.name })),
+    batchSize,
+  });
+  await food.applyCoupon({ cartId });
+  return { restaurant: best.r, items, cartId };
 }

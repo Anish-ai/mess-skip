@@ -1,4 +1,4 @@
-export type MealType = 'breakfast' | 'lunch' | 'dinner';
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'latenight';
 export type Diet = 'veg' | 'nonveg' | 'jain';
 export type SpiceLevel = 0 | 1 | 2 | 3;
 
@@ -58,6 +58,8 @@ export interface Restaurant {
   cuisines: string[];
   /** Kitchen accepts bulk pre-orders for a fixed slot. */
   bulkReady: boolean;
+  /** Open for the 11 PM late-night batch. */
+  lateNight?: boolean;
   menu: Dish[];
 }
 
@@ -93,10 +95,30 @@ export interface Bill {
   savings: number;
 }
 
+export interface Friend {
+  id: string;
+  name: string;
+  room: string;
+  diet: Diet;
+  spice: SpiceLevel;
+}
+
+export interface Notification {
+  id: number;
+  kind: 'cutoff' | 'batch' | 'arrival' | 'nudge' | 'pass' | 'group' | 'dineout';
+  title: string;
+  body: string;
+  at: number;
+  read: boolean;
+  action?: { label: string; screen: string };
+}
+
 export interface Order {
   orderId: string;
   pick: MealPick;
   meal: MealType;
+  /** 0 = today, 1 = tomorrow. */
+  dayOffset: number;
   slot: string;
   dropPointId: string;
   batchSize: number;

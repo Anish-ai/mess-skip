@@ -10,7 +10,7 @@ import { useStore } from '../state/store';
 import type { Bill } from '../types';
 
 export default function Checkout() {
-  const { profile, meal, pick, slot, dropPointId, batchSize, passCredits, patch, go } = useStore();
+  const { profile, meal, dayOffset, pick, slot, dropPointId, batchSize, passCredits, patch, go } = useStore();
   const drop = getDropPoint(dropPointId!);
   const hostel = getHostel(profile!.hostelId);
   const [payWith, setPayWith] = useState<'pass' | 'upi'>(passCredits > 0 ? 'pass' : 'upi');
@@ -45,6 +45,7 @@ export default function Checkout() {
           orderId,
           pick,
           meal,
+          dayOffset,
           slot,
           dropPointId: drop.id,
           batchSize,

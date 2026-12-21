@@ -11,7 +11,7 @@ import { useStore } from '../state/store';
 const STEP_MS = 4200;
 
 export default function Tracking() {
-  const { order, profile, go } = useStore();
+  const { order, profile, go, notify } = useStore();
   const [stage, setStage] = useState(0);
   const [rating, setRating] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -40,6 +40,8 @@ export default function Tracking() {
     if (logged.current !== stage) {
       logged.current = stage;
       food.trackOrder({ orderId: order.orderId, stage: s.key, detail: s.title.toLowerCase() });
+      if (s.key === 'picked_up') notify({ kind: 'arrival', title: 'Rider left with your batch', body: `${n} meals from ${r?.name}. Arriving ${fmtTime(slot)} at ${drop?.name}.` });
+      if (s.key === 'arriving') notify({ kind: 'arrival', title: `Arriving at ${drop?.name} in 3 min`, body: `Head down now. ${order.lockerNo ? `Locker ${order.lockerNo}, ` : ''}code ${order.pickupCode}.` });
     }
     if (stage < steps.length - 1) timer.current = setTimeout(() => setStage((x) => x + 1), STEP_MS);
     return () => clearTimeout(timer.current);
