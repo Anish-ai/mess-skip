@@ -154,7 +154,7 @@ function PhoneApp() {
       <main className="flex flex-1 items-stretch justify-center lg:items-center lg:gap-8 lg:px-6 xl:gap-10">
         <DemoSidebar />
         <PhoneFrame>
-          <div className="relative flex h-full flex-col">
+          <div className="phone-ui relative flex h-full flex-col">
             <div className="relative flex-1 overflow-hidden">
               <ScreenStack />
               <Toast />

@@ -49,3 +49,7 @@ body {
 
 @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(252 128 25 / 0.45); } 100% { box-shadow: 0 0 0 14px rgb(252 128 25 / 0); } }
 .pulse-ring { animation: pulse-ring 1.6s infinite; }
+
+/* Denser, phone-like type scale: shrinks everything inside the phone screen
+   (text, icons, spacing) together. Tune here: 1 = original size. */
+.phone-ui { zoom: var(--ui-scale, 0.88); }
