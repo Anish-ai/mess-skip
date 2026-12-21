@@ -5,7 +5,8 @@ const KEY = 'messskip:theme';
 const listeners = new Set<() => void>();
 
 function read(): Theme {
-  return (localStorage.getItem(KEY) as Theme) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  // Light unless the viewer has switched to dark in the sidebar.
+  return (localStorage.getItem(KEY) as Theme) || 'light';
 }
 
 export function applyTheme(t: Theme = read()) {
