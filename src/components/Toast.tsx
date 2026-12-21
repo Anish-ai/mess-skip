@@ -27,7 +27,7 @@ export function Toast() {
           dragConstraints={{ top: 0, bottom: 0 }}
           onDragEnd={(_, i) => i.offset.y < -20 && patch({ toast: null })}
           onClick={() => (toast.action ? run(toast.action.screen) : patch({ toast: null }))}
-          className="absolute inset-x-2.5 top-2 z-50 flex items-start gap-3 rounded-[22px] bg-white/95 p-3 text-left shadow-[0_12px_40px_rgba(40,44,63,0.25)] ring-1 ring-black/5 backdrop-blur"
+          className="absolute inset-x-2.5 top-2 z-50 flex items-start gap-3 rounded-[22px] bg-surface/95 p-3 text-left shadow-[0_12px_40px_rgba(40,44,63,0.25)] ring-1 ring-black/5 backdrop-blur"
         >
           {(() => {
             const st = NOTIF_STYLE[toast.kind];

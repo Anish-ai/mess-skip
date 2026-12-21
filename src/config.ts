@@ -18,7 +18,7 @@ import type {
 
 export const APP = {
   name: 'Mess-Skip',
-  tagline: 'Skip the mess, not the meal',
+  tagline: 'For the days the mess menu says lauki',
   poweredBy: 'Swiggy for Campus',
   footer: 'Concept prototype - simulated data',
   rewardsBadge: 'Verified via Swiggy Student Rewards',
@@ -331,7 +331,7 @@ export const QUICK_PROMPTS = [
   'Something spicy, veg, under 120',
   'High-protein non-veg under 130',
   'Light & homely, like ghar ka khana',
-  'Biryani craving 🍗',
+  'Biryani, any kind',
   'Bihari - litti chokha please',
   'Jain thali',
 ];
@@ -391,7 +391,7 @@ export const MESS_OFF = {
 
 /* ── Seeded notifications (simulated push) ────────────────────────────────── */
 export const SEED_NOTIFICATIONS = [
-  { kind: 'nudge', minsAgo: 1260, title: "Tomorrow's lunch is lauki kofta 🥒", body: 'Pre-book something better by 11:00 AM? Your top pick is ready.', action: { label: 'Pre-book', screen: 'nudge' } },
+  { kind: 'nudge', minsAgo: 1260, title: "Tomorrow's lunch is lauki kofta", body: 'Pre-book something better by 11:00 AM? Your top pick is ready.', action: { label: 'Pre-book', screen: 'nudge' } },
   { kind: 'pass', minsAgo: 300, title: 'Mess Pass: 3 credits left', body: 'Renews Monday. You saved ₹214 this week vs. solo orders.', action: { label: 'View pass', screen: 'pass' } },
   { kind: 'cutoff', minsAgo: 21, title: 'Dinner pre-book closes at 6:00 PM', body: '68% of your hostel is skipping lauki tonight. Batch delivery is ₹0 right now.', action: { label: 'Pick a meal', screen: 'picker' } },
 ] as const;

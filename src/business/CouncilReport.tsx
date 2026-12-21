@@ -63,7 +63,7 @@ export default function CouncilReport() {
       title="Mess feedback for the committee"
       sub={`Anonymised dish ratings from ${CAMPUS.name} students, ready for the student council to share with the mess committee.`}
       right={
-        <button onClick={exportCsv} className="flex items-center gap-1.5 rounded-xl bg-ink px-3.5 py-2 text-[12.5px] font-bold text-white">
+        <button onClick={exportCsv} className="flex items-center gap-1.5 rounded-xl bg-contrast px-3.5 py-2 text-[12.5px] font-bold text-white">
           <Download size={14} /> Export CSV
         </button>
       }
@@ -102,7 +102,7 @@ export default function CouncilReport() {
         </ChartCard>
 
         <div className="space-y-4">
-          <section className="rounded-3xl bg-white p-5 shadow-[var(--shadow-card)]">
+          <section className="rounded-2xl bg-surface p-5 shadow-[var(--shadow-card)]">
             <div className="flex items-center gap-2">
               <TrendingDown size={18} className="text-brand" />
               <h3 className="text-[15px] font-extrabold">Suggestions for the mess committee</h3>
@@ -122,7 +122,7 @@ export default function CouncilReport() {
             </ol>
           </section>
 
-          <section className="rounded-3xl bg-white p-5 shadow-[var(--shadow-card)]">
+          <section className="rounded-2xl bg-surface p-5 shadow-[var(--shadow-card)]">
             <div className="flex items-center gap-2">
               <ShieldCheck size={18} className="text-success" />
               <h3 className="text-[15px] font-extrabold">How we keep it anonymous</h3>

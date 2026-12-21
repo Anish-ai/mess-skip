@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Bell, Bike, Clock, Sparkles, Ticket, Users, UtensilsCrossed, Zap } from 'lucide-react';
+import { Bell, Bike, CalendarClock, Clock, Ticket, Users, UtensilsCrossed, Zap } from 'lucide-react';
 import { useEffect } from 'react';
 import { Screen, TopBar } from '../components/ui';
 import { useNow } from '../lib/clock';
@@ -11,10 +11,10 @@ export const NOTIF_STYLE: Record<Notification['kind'], { icon: typeof Bell; colo
   cutoff: { icon: Clock, color: 'bg-brand-50 text-brand' },
   batch: { icon: Zap, color: 'bg-amber-50 text-amber-600' },
   arrival: { icon: Bike, color: 'bg-success/10 text-success' },
-  nudge: { icon: Sparkles, color: 'bg-violet-50 text-violet-600' },
+  nudge: { icon: CalendarClock, color: 'bg-brand-50 text-brand' },
   pass: { icon: Ticket, color: 'bg-brand-50 text-brand' },
-  group: { icon: Users, color: 'bg-sky-50 text-sky-600' },
-  dineout: { icon: UtensilsCrossed, color: 'bg-fuchsia-50 text-fuchsia-600' },
+  group: { icon: Users, color: 'bg-canvas text-ink' },
+  dineout: { icon: UtensilsCrossed, color: 'bg-canvas text-ink' },
 };
 
 export function ago(at: number, now: number) {
@@ -48,7 +48,7 @@ export default function Notifications() {
         {notifications.map((n, i) => {
           const st = NOTIF_STYLE[n.kind];
           return (
-            <motion.div key={n.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} className={cx('flex gap-3 rounded-2xl bg-white p-3.5 shadow-[var(--shadow-card)]', !n.read && 'ring-1 ring-brand/30')}>
+            <motion.div key={n.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} className={cx('flex gap-3 rounded-2xl bg-surface p-3.5 shadow-[var(--shadow-card)]', !n.read && 'ring-1 ring-brand/30')}>
               <span className={cx('grid h-10 w-10 shrink-0 place-items-center rounded-xl', st.color)}>
                 <st.icon size={18} />
               </span>

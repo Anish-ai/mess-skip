@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Home, Sparkles, Ticket, Users } from 'lucide-react';
+import { CalendarClock, Home, Ticket, Users } from 'lucide-react';
 import { cx } from '../lib/format';
 import { TABS, useStore, type Screen } from '../state/store';
 
@@ -7,14 +7,14 @@ const ITEMS: { screen: Screen; label: string; icon: typeof Home }[] = [
   { screen: 'home', label: 'Home', icon: Home },
   { screen: 'group', label: 'Group', icon: Users },
   { screen: 'pass', label: 'Mess Pass', icon: Ticket },
-  { screen: 'smart', label: 'Smart skip', icon: Sparkles },
+  { screen: 'smart', label: 'Smart skip', icon: CalendarClock },
 ];
 
 export function BottomNav() {
   const { screen, go } = useStore();
   if (!TABS.includes(screen)) return null;
   return (
-    <nav className="relative z-30 grid shrink-0 grid-cols-4 border-t border-line/70 bg-white px-2 pb-1.5 pt-1.5">
+    <nav className="relative z-30 grid shrink-0 grid-cols-4 border-t border-line/70 bg-surface px-2 pb-1.5 pt-1.5">
       {ITEMS.map((it) => {
         const on = it.screen === screen;
         return (

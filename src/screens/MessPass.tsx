@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { CalendarClock, Check, Loader2, PauseCircle, Sparkles, Ticket, TrendingDown } from 'lucide-react';
+import { CalendarClock, Check, Loader2, PauseCircle, RotateCcw, Ticket, TrendingDown } from 'lucide-react';
 import { useState } from 'react';
 import { MESS_PASS, PRICING, RESTAURANTS } from '../config';
 import { Card, SectionTitle } from '../components/ui';
@@ -56,15 +56,14 @@ export default function MessPass() {
 
   return (
     <div className="no-scrollbar h-full overflow-y-auto bg-canvas">
-      <div className="bg-white px-5 pb-4 pt-4">
+      <div className="bg-surface px-5 pb-4 pt-4">
         <div className="text-[22px] font-extrabold">{MESS_PASS.name}</div>
         <div className="text-[13px] text-muted">Prepaid weekly meals that beat the mess on bad days.</div>
       </div>
 
       <div className="space-y-5 px-4 py-4">
         {/* Active pass */}
-        <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-ink via-[#343a55] to-[#1d2030] p-5 text-white shadow-xl">
-          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-brand/20 blur-2xl" />
+        <div className="relative overflow-hidden rounded-2xl bg-contrast p-5 text-white shadow-sm">
           <div className="relative flex items-center gap-4">
             <div className="relative grid place-items-center">
               <Ring value={passCredits} max={plan.meals} />
@@ -100,7 +99,7 @@ export default function MessPass() {
           <div className="relative mt-3 flex items-center justify-between rounded-2xl bg-white/[0.07] px-3 py-2.5">
             <span className="text-[12.5px] font-semibold">Auto-renew every Monday</span>
             <button onClick={() => patch({ passAutoRenew: !passAutoRenew })} className={cx('relative h-6 w-11 rounded-full transition-colors', passAutoRenew ? 'bg-brand' : 'bg-white/20')} aria-label="Toggle auto-renew">
-              <motion.span layout className={cx('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow', passAutoRenew ? 'right-0.5' : 'left-0.5')} />
+              <motion.span layout className={cx('absolute top-0.5 h-5 w-5 rounded-full bg-surface shadow', passAutoRenew ? 'right-0.5' : 'left-0.5')} />
             </button>
           </div>
         </div>
@@ -186,7 +185,7 @@ export default function MessPass() {
 
         <Card className="space-y-2.5 p-4 text-[12.5px]">
           <div className="flex gap-2">
-            <Sparkles size={15} className="shrink-0 text-brand" /> Unused credits roll over one week, so a home trip or a fest week isn't wasted.
+            <RotateCcw size={15} className="shrink-0 text-brand" /> Unused credits roll over one week, so a home trip or a fest week isn't wasted.
           </div>
           <div className="flex gap-2">
             <PauseCircle size={15} className="shrink-0 text-brand" /> Pause during end-sem break with one tap. Billing stops till you're back.

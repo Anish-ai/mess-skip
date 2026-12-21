@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { Bot, CalendarDays, Check, Loader2, MapPin, Percent, Star, UtensilsCrossed } from 'lucide-react';
 import { useState } from 'react';
 import { CAMPUS, DINEOUT_VENUES, MESS_OFF, WING_FRIENDS } from '../config';
-import { Button, Card, Screen, SectionTitle, TopBar } from '../components/ui';
+import { Button, Card, ErrorNote, Screen, SectionTitle, TopBar } from '../components/ui';
 import { activityLog } from '../mcp/activityLog';
 import * as dineout from '../mcp/swiggyDineout';
 import { useNow } from '../lib/clock';
@@ -39,12 +39,15 @@ export default function MessOff() {
   const [results, setResults] = useState<Result[]>([]);
   const [sel, setSel] = useState<{ venueId: string; slot: string } | null>(null);
   const [bookingId, setBookingId] = useState('');
+  const [err, setErr] = useState('');
   const size = party.length + 1;
 
   const inWindow = (s: string) => (when === 'lunch' ? s < '16:00' : s >= '18:00');
 
   const search = async () => {
     setPhase('searching');
+    setErr('');
+    try {
     activityLog.note(`Mess closed ${dateLabel} · party of ${size} · ≤ ₹${budget}/head · ${when}`);
     const venues = await dineout.searchRestaurants({ near: `${CAMPUS.name}, Bihta`, partySize: size, maxPerPerson: budget + 60 });
     const ranked = [...venues]
@@ -67,12 +70,24 @@ export default function MessOff() {
     const first = out.find((r) => r.slots.length);
     setSel(first ? { venueId: first.venue.id, slot: first.slots[0] } : null);
     setPhase('results');
+    } catch {
+      setErr("Dineout didn't respond, so no tables were checked. Try again.");
+      setPhase('plan');
+    }
   };
 
   const book = async () => {
     if (!sel) return;
     setPhase('booking');
-    const r = await dineout.bookTable({ venueId: sel.venueId, slot: sel.slot, partySize: size, name: profile!.name });
+    setErr('');
+    let r: { bookingId: string };
+    try {
+      r = await dineout.bookTable({ venueId: sel.venueId, slot: sel.slot, partySize: size, name: profile!.name });
+    } catch {
+      setErr('Booking failed and no table was held. Pick the slot again and retry.');
+      setPhase('results');
+      return;
+    }
     setBookingId(r.bookingId);
     setPhase('booked');
     const v = DINEOUT_VENUES.find((x) => x.id === sel.venueId)!;
@@ -83,7 +98,7 @@ export default function MessOff() {
 
   return (
     <Screen
-      header={<TopBar title="Sunday mess-off" subtitle={`${dateLabel} · mess closed for dinner`} right={<span className="mr-1 rounded-full bg-fuchsia-50 px-2 py-1 text-[10px] font-extrabold uppercase text-fuchsia-600">Dineout MCP</span>} />}
+      header={<TopBar title="Sunday mess-off" subtitle={`${dateLabel} · mess closed for dinner`} right={<span className="mr-1 rounded-full bg-canvas px-2 py-1 text-[10px] font-extrabold uppercase text-ink">Dineout MCP</span>} />}
       footer={
         phase === 'plan' || phase === 'searching' ? (
           <Button className="w-full" disabled={phase === 'searching'} onClick={search}>
@@ -103,22 +118,23 @@ export default function MessOff() {
       }
     >
       <div className="space-y-5 px-4 py-4">
+        {err && <ErrorNote text={err} />}
         {(phase === 'plan' || phase === 'searching') && (
           <>
-            <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-fuchsia-600 to-rose-500 p-5 text-white">
+            <div className="relative overflow-hidden rounded-2xl bg-contrast p-5 text-white">
               <UtensilsCrossed size={26} />
               <div className="mt-2 text-[20px] font-extrabold leading-tight">Mess is off. Make it a wing night out.</div>
               <p className="mt-1 text-[12.5px] text-white/85">The agent finds a place near Bihta with a student deal, checks free slots, books the table and splits the bill.</p>
             </div>
 
             <div>
-              <SectionTitle right={<span className="text-[11px] font-bold text-fuchsia-600">{size} people</span>}>Who's coming</SectionTitle>
+              <SectionTitle right={<span className="text-[11px] font-bold text-ink">{size} people</span>}>Who's coming</SectionTitle>
               <div className="flex flex-wrap gap-2">
-                <span className="rounded-full border-2 border-ink bg-ink px-3 py-1.5 text-[13px] font-bold text-white">{profile!.name} (you)</span>
+                <span className="rounded-full border-2 border-contrast bg-contrast px-3 py-1.5 text-[13px] font-bold text-white">{profile!.name} (you)</span>
                 {WING_FRIENDS.map((f) => {
                   const on = party.includes(f.id);
                   return (
-                    <button key={f.id} onClick={() => setParty(on ? party.filter((x) => x !== f.id) : [...party, f.id])} className={cx('tap flex items-center gap-1 rounded-full border-2 px-3 py-1.5 text-[13px] font-bold', on ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700' : 'border-line bg-white text-muted')}>
+                    <button key={f.id} onClick={() => setParty(on ? party.filter((x) => x !== f.id) : [...party, f.id])} className={cx('tap flex items-center gap-1 rounded-full border-2 px-3 py-1.5 text-[13px] font-bold', on ? 'border-contrast bg-canvas text-ink' : 'border-line bg-surface text-muted')}>
                       {on && <Check size={13} strokeWidth={3} />} {f.name}
                     </button>
                   );
@@ -130,7 +146,7 @@ export default function MessOff() {
               <SectionTitle>Budget per head</SectionTitle>
               <div className="grid grid-cols-4 gap-2">
                 {MESS_OFF.budgetOptions.map((b) => (
-                  <button key={b} onClick={() => setBudget(b)} className={cx('tap rounded-xl border-2 py-2.5 text-[14px] font-bold', budget === b ? 'border-fuchsia-500 bg-fuchsia-500 text-white' : 'border-line bg-white')}>
+                  <button key={b} onClick={() => setBudget(b)} className={cx('tap rounded-xl border-2 py-2.5 text-[14px] font-bold', budget === b ? 'border-contrast bg-contrast text-white' : 'border-line bg-surface')}>
                     ₹{b}
                   </button>
                 ))}
@@ -139,9 +155,9 @@ export default function MessOff() {
 
             <div>
               <SectionTitle>When</SectionTitle>
-              <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-white p-1.5 shadow-[var(--shadow-card)]">
+              <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-surface p-1.5 shadow-[var(--shadow-card)]">
                 {(['lunch', 'dinner'] as const).map((w) => (
-                  <button key={w} onClick={() => setWhen(w)} className={cx('rounded-xl py-2.5 text-[13px] font-bold capitalize', when === w ? 'bg-ink text-white' : 'text-muted')}>
+                  <button key={w} onClick={() => setWhen(w)} className={cx('rounded-xl py-2.5 text-[13px] font-bold capitalize', when === w ? 'bg-contrast text-white' : 'text-muted')}>
                     Sunday {w}
                   </button>
                 ))}
@@ -153,7 +169,7 @@ export default function MessOff() {
         {(phase === 'results' || phase === 'booking') && (
           <>
             <Card className="flex gap-3 p-4">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fuchsia-500 text-white">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-contrast text-white">
                 <Bot size={19} />
               </span>
               <div className="text-[13px] leading-snug">
@@ -162,8 +178,8 @@ export default function MessOff() {
             </Card>
             {results.map((r, i) => (
               <motion.div key={r.venue.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
-                <Card className={cx('overflow-hidden', sel?.venueId === r.venue.id && 'ring-2 ring-fuchsia-500')}>
-                  {i === 0 && <div className="bg-fuchsia-500 px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">★ Best for your group</div>}
+                <Card className={cx('overflow-hidden', sel?.venueId === r.venue.id && 'ring-2 ring-contrast')}>
+                  {i === 0 && <div className="bg-contrast px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">Best fit for your group</div>}
                   <div className="p-4">
                     <div className="flex items-start gap-2">
                       <div className="min-w-0 flex-1">
@@ -177,7 +193,7 @@ export default function MessOff() {
                       </span>
                     </div>
                     {r.venue.studentDeal && (
-                      <div className="mt-2 inline-flex items-center gap-1 rounded-lg bg-fuchsia-50 px-2 py-1 text-[11.5px] font-bold text-fuchsia-700">
+                      <div className="mt-2 inline-flex items-center gap-1 rounded-lg bg-canvas px-2 py-1 text-[11.5px] font-bold text-ink">
                         <Percent size={11} /> {r.venue.studentDeal}
                       </div>
                     )}
@@ -191,7 +207,7 @@ export default function MessOff() {
                       {r.slots.map((s) => {
                         const on = sel?.venueId === r.venue.id && sel.slot === s;
                         return (
-                          <button key={s} onClick={() => setSel({ venueId: r.venue.id, slot: s })} className={cx('tap rounded-xl border-2 px-3 py-1.5 text-[13px] font-bold', on ? 'border-fuchsia-500 bg-fuchsia-500 text-white' : 'border-line bg-white')}>
+                          <button key={s} onClick={() => setSel({ venueId: r.venue.id, slot: s })} className={cx('tap rounded-xl border-2 px-3 py-1.5 text-[13px] font-bold', on ? 'border-contrast bg-contrast text-white' : 'border-line bg-surface')}>
                             {fmtTime(s)}
                           </button>
                         );
@@ -209,8 +225,8 @@ export default function MessOff() {
 
         {phase === 'booked' && chosen && sel && (
           <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="space-y-4">
-            <div className="rounded-[28px] bg-gradient-to-br from-fuchsia-600 to-rose-500 p-5 text-center text-white">
-              <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white text-fuchsia-600">
+            <div className="rounded-2xl bg-contrast p-5 text-center text-white">
+              <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-surface text-ink">
                 <Check size={30} strokeWidth={3.5} />
               </div>
               <div className="mt-3 text-[20px] font-extrabold">Table booked!</div>

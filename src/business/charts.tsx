@@ -23,14 +23,14 @@ export function ChartCard({
 }) {
   const [asTable, setAsTable] = useState(false);
   return (
-    <section className={cx('viz-root rounded-3xl bg-white p-5 shadow-[var(--shadow-card)]', className)}>
+    <section className={cx('viz-root rounded-2xl bg-surface p-5 shadow-[var(--shadow-card)]', className)}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h3 className="text-[15px] font-extrabold">{title}</h3>
           {sub && <p className="mt-0.5 text-[12.5px] text-muted">{sub}</p>}
         </div>
         {table && (
-          <button onClick={() => setAsTable(!asTable)} className={cx('flex items-center gap-1 rounded-lg border px-2 py-1 text-[11.5px] font-bold transition-colors', asTable ? 'border-ink bg-ink text-white' : 'border-line text-muted hover:text-ink')}>
+          <button onClick={() => setAsTable(!asTable)} className={cx('flex items-center gap-1 rounded-lg border px-2 py-1 text-[11.5px] font-bold transition-colors', asTable ? 'border-contrast bg-contrast text-white' : 'border-line text-muted hover:text-ink')}>
             <Table2 size={13} /> Table
           </button>
         )}
@@ -49,7 +49,7 @@ export function ChartCard({
         {asTable && table ? (
           <div className="max-h-[280px] overflow-auto">
             <table className="w-full text-left text-[12.5px]">
-              <thead className="sticky top-0 bg-white text-muted">
+              <thead className="sticky top-0 bg-surface text-muted">
                 <tr>
                   {table.head.map((h) => (
                     <th key={h} className="border-b border-line py-1.5 pr-3 font-bold">
@@ -82,7 +82,7 @@ export function ChartCard({
 /** Hero KPI tile (a stat, not a chart). */
 export function Kpi({ label, value, sub, good }: { label: string; value: string; sub?: string; good?: boolean }) {
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-[var(--shadow-card)]">
+    <div className="rounded-2xl bg-surface p-5 shadow-[var(--shadow-card)]">
       <div className="text-[12px] font-bold uppercase tracking-wider text-muted">{label}</div>
       <div className="mt-1.5 text-[28px] font-extrabold leading-none tabular-nums">{value}</div>
       {sub && <div className={cx('mt-1.5 text-[12px] font-semibold', good ? 'text-success' : 'text-muted')}>{sub}</div>}
@@ -94,7 +94,7 @@ export function Kpi({ label, value, sub, good }: { label: string; value: string;
 export function TipBox({ active, payload, label, fmt, labelFmt }: { active?: boolean; payload?: { name: string; value: number; color: string }[]; label?: string | number; fmt?: (v: number, name: string) => string; labelFmt?: (l: string | number) => string }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl bg-white px-3 py-2 text-[12px] shadow-[0_8px_24px_rgba(40,44,63,0.16)] ring-1 ring-black/5">
+    <div className="rounded-xl bg-surface px-3 py-2 text-[12px] shadow-[0_8px_24px_rgba(40,44,63,0.16)] ring-1 ring-black/5">
       <div className="mb-1 font-bold text-ink">{labelFmt ? labelFmt(label ?? '') : label}</div>
       {payload.map((p) => (
         <div key={p.name} className="flex items-center gap-2 text-muted">

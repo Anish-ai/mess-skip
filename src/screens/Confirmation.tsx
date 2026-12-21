@@ -13,8 +13,8 @@ export default function Confirmation() {
   const hostel = getHostel(profile!.hostelId);
 
   return (
-    <div className="no-scrollbar flex h-full flex-col overflow-y-auto bg-white">
-      <div className="relative shrink-0 overflow-hidden bg-gradient-to-b from-success to-[#24c088] px-6 pb-10 pt-7 text-center text-white">
+    <div className="no-scrollbar flex h-full flex-col overflow-y-auto bg-surface">
+      <div className="relative shrink-0 overflow-hidden bg-success px-6 pb-10 pt-7 text-center text-white">
         {Array.from({ length: 14 }).map((_, i) => (
           <motion.span
             key={i}
@@ -24,7 +24,7 @@ export default function Confirmation() {
             transition={{ duration: 1.8 + (i % 5) * 0.25, delay: (i % 7) * 0.08, ease: 'easeIn' }}
           />
         ))}
-        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 15 }} className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white text-success shadow-xl">
+        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 15 }} className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-surface text-success shadow-sm">
           <motion.span initial={{ scale: 0, rotate: -45 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.25 }}>
             <Check size={34} strokeWidth={3.5} />
           </motion.span>
@@ -74,7 +74,7 @@ export default function Confirmation() {
           Free cancellation until the batch locks at {fmtTime(MEALS[order.meal].cutoff)}. We'll ping you when the rider leaves the kitchen.
         </p>
 
-        <Button className="w-full" onClick={() => go('tracking', { root: true })}>
+        <Button data-demo="track" className="w-full" onClick={() => go('tracking', { root: true })}>
           Track my batch
         </Button>
         <Button variant="outline" className="w-full" onClick={() => go('home', { root: true })}>

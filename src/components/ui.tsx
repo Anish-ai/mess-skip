@@ -20,8 +20,8 @@ export function Button({
         size === 'md' && 'h-11 px-4 text-sm',
         size === 'sm' && 'h-8 px-3 text-xs rounded-xl',
         variant === 'primary' && 'bg-brand text-white shadow-[var(--shadow-float)] hover:bg-brand-600',
-        variant === 'dark' && 'bg-ink text-white hover:bg-black',
-        variant === 'outline' && 'border border-line bg-white text-ink hover:border-brand hover:text-brand',
+        variant === 'dark' && 'bg-contrast text-white hover:opacity-90',
+        variant === 'outline' && 'border border-line bg-surface text-ink hover:border-brand hover:text-brand',
         variant === 'ghost' && 'text-brand hover:bg-brand-50',
         className,
       )}
@@ -38,7 +38,7 @@ export function Card({ className, children, onClick }: { className?: string; chi
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onClick()) : undefined}
-      className={cx('rounded-3xl bg-white shadow-[var(--shadow-card)]', onClick && 'tap cursor-pointer', className)}
+      className={cx('rounded-2xl bg-surface shadow-[var(--shadow-card)]', onClick && 'tap cursor-pointer', className)}
     >
       {children}
     </div>
@@ -62,7 +62,7 @@ export function Chip({ active, children, onClick, className }: { active?: boolea
       onClick={onClick}
       className={cx(
         'tap shrink-0 rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-colors',
-        active ? 'border-brand bg-brand-50 text-brand' : 'border-line bg-white text-ink hover:border-brand/60',
+        active ? 'border-brand bg-brand-50 text-brand' : 'border-line bg-surface text-ink hover:border-brand/60',
         className,
       )}
     >
@@ -74,7 +74,7 @@ export function Chip({ active, children, onClick, className }: { active?: boolea
 export function TopBar({ title, subtitle, right, onBack }: { title: string; subtitle?: ReactNode; right?: ReactNode; onBack?: () => void }) {
   const { back } = useStore();
   return (
-    <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-line/70 bg-white/90 px-3 py-3 backdrop-blur">
+    <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-line/70 bg-surface/90 px-3 py-3 backdrop-blur">
       <button onClick={onBack ?? back} className="tap grid h-9 w-9 place-items-center rounded-full hover:bg-canvas" aria-label="Back">
         <ChevronLeft size={22} />
       </button>
@@ -93,7 +93,7 @@ export function Screen({ header, footer, children, className }: { header?: React
     <div className="flex h-full flex-col bg-canvas">
       {header}
       <div className={cx('no-scrollbar flex-1 overflow-y-auto', className)}>{children}</div>
-      {footer && <div className="border-t border-line/70 bg-white px-4 pb-5 pt-3">{footer}</div>}
+      {footer && <div className="border-t border-line/70 bg-surface px-4 pb-5 pt-3">{footer}</div>}
     </div>
   );
 }
@@ -113,5 +113,20 @@ export function RewardsBadge({ className }: { className?: string }) {
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-1 3 1 3-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1L2.7 15.5l1-3-1-3 2.8-1.6.9-3.1 3.2.3z" fill="currentColor"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
       {APP.rewardsBadge}
     </span>
+  );
+}
+
+/** Inline error with an optional retry (used when an MCP call fails). */
+export function ErrorNote({ text, onRetry }: { text: string; onRetry?: () => void }) {
+  return (
+    <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-nonveg/25 bg-nonveg/[0.06] px-3.5 py-3 text-[12.5px] text-ink">
+      <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-nonveg" />
+      <span className="flex-1 leading-snug">{text}</span>
+      {onRetry && (
+        <button onClick={onRetry} className="shrink-0 font-bold text-nonveg underline underline-offset-2">
+          Retry
+        </button>
+      )}
+    </div>
   );
 }

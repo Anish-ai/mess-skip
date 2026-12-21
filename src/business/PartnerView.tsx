@@ -33,7 +33,7 @@ export default function PartnerView() {
       title="Restaurant partner · batch orders"
       sub="Pre-booked hostel batches arrive before the cutoff, so the kitchen preps in bulk for a fixed slot."
       right={
-        <select value={r.id} onChange={(e) => (setRid(e.target.value), setSelIdx(1), setPrepped({}), setReady({}))} className="rounded-xl border border-line bg-white px-3 py-2 text-[13px] font-bold outline-none focus:border-brand">
+        <select value={r.id} onChange={(e) => (setRid(e.target.value), setSelIdx(1), setPrepped({}), setReady({}))} className="rounded-xl border border-line bg-surface px-3 py-2 text-[13px] font-bold outline-none focus:border-brand">
           {kitchens.map((k) => (
             <option key={k.id} value={k.id}>
               {k.name} · {k.area}
@@ -43,7 +43,7 @@ export default function PartnerView() {
       }
     >
       {/* Capacity controls */}
-      <div className="mb-4 flex flex-wrap items-center gap-4 rounded-3xl bg-white p-4 shadow-[var(--shadow-card)]">
+      <div className="mb-4 flex flex-wrap items-center gap-4 rounded-2xl bg-surface p-4 shadow-[var(--shadow-card)]">
         <button onClick={() => setAccepting(!accepting)} className={cx('flex items-center gap-2 rounded-2xl px-4 py-2.5 text-[13.5px] font-extrabold transition-colors', accepting ? 'bg-success text-white' : 'bg-nonveg/10 text-nonveg')}>
           {accepting ? <CheckCircle2 size={17} /> : <PauseCircle size={17} />}
           {accepting ? 'Accepting batch orders' : 'Paused: kitchen full'}
@@ -65,11 +65,11 @@ export default function PartnerView() {
             const isLocked = now >= atTime(now, s.cutoff);
             const full = s.total >= cap;
             return (
-              <button key={`${s.meal}-${s.slot}`} onClick={() => setSelIdx(i)} className={cx('w-full rounded-2xl bg-white p-4 text-left shadow-[var(--shadow-card)] transition-shadow', i === selIdx && 'ring-2 ring-brand')}>
+              <button key={`${s.meal}-${s.slot}`} onClick={() => setSelIdx(i)} className={cx('w-full rounded-2xl bg-surface p-4 text-left shadow-[var(--shadow-card)] transition-shadow', i === selIdx && 'ring-2 ring-brand')}>
                 <div className="flex items-center gap-2">
                   <span className="text-[16px] font-extrabold">{fmtTime(s.slot)}</span>
                   <span className="text-[12px] text-muted">{MEAL_LABEL[s.meal]}</span>
-                  <span className={cx('ml-auto flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold', isLocked ? 'bg-ink text-white' : 'bg-brand-50 text-brand')}>
+                  <span className={cx('ml-auto flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold', isLocked ? 'bg-contrast text-white' : 'bg-brand-50 text-brand')}>
                     {isLocked ? <Lock size={10} /> : <Timer size={10} />}
                     {isLocked ? 'Locked' : `Locks ${fmtTime(s.cutoff)}`}
                   </span>
@@ -93,7 +93,7 @@ export default function PartnerView() {
             <div className="rounded-2xl bg-nonveg/10 p-4 text-[13px] font-semibold text-nonveg">Paused. Students in the app see this kitchen as full; batches already locked still need prepping.</div>
           )}
           <div className="grid gap-4 md:grid-cols-2">
-            <section className="rounded-3xl bg-white p-5 shadow-[var(--shadow-card)]">
+            <section className="rounded-2xl bg-surface p-5 shadow-[var(--shadow-card)]">
               <div className="flex items-center gap-2">
                 <ChefHat size={18} className="text-brand" />
                 <h3 className="text-[15px] font-extrabold">Bulk prep list · {fmtTime(sel.slot)}</h3>
@@ -118,7 +118,7 @@ export default function PartnerView() {
               </div>
             </section>
 
-            <section className="rounded-3xl bg-white p-5 shadow-[var(--shadow-card)]">
+            <section className="rounded-2xl bg-surface p-5 shadow-[var(--shadow-card)]">
               <div className="flex items-center gap-2">
                 <PackageCheck size={18} className="text-brand" />
                 <h3 className="text-[15px] font-extrabold">Pack by hostel drop</h3>
@@ -130,7 +130,7 @@ export default function PartnerView() {
                   const drop = DROP_POINTS.find((d) => d.hostelId === hostel.id && d.kind === 'gate');
                   return (
                     <li key={h.hostel} className="flex items-center gap-3 rounded-2xl bg-canvas px-3 py-2.5">
-                      <span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-[13px] font-extrabold text-brand">{h.hostel[0]}</span>
+                      <span className="grid h-9 w-9 place-items-center rounded-xl bg-surface text-[13px] font-extrabold text-brand">{h.hostel[0]}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[13px] font-bold">{hostel.name}</span>
                         <span className="block truncate text-[11.5px] text-muted">{drop?.name}</span>
@@ -143,7 +143,7 @@ export default function PartnerView() {
             </section>
           </div>
 
-          <section className="flex flex-wrap items-center gap-4 rounded-3xl bg-ink p-5 text-white">
+          <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-contrast p-5 text-white">
             <Bike size={26} className="text-brand" />
             <div className="min-w-0 flex-1">
               <div className="text-[15px] font-extrabold">{ready[key] ? 'Rider assigned · pickup in 6 min' : `Rider pickup for the ${fmtTime(sel.slot)} batch`}</div>

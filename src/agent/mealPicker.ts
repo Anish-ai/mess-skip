@@ -59,7 +59,7 @@ export function parseIntent(text: string, profile: Profile): Intent {
   return { diet, dietFromText, spice, maxPrice, priceFromText: !!m, tags };
 }
 
-const SPICE_LABEL: Record<SpiceLevel, string> = { 0: 'no-spice', 1: 'mild', 2: 'medium-spicy', 3: 'spicy 🌶️' };
+const SPICE_LABEL: Record<SpiceLevel, string> = { 0: 'no-spice', 1: 'mild', 2: 'medium-spicy', 3: 'spicy' };
 
 function dietOk(d: Dish, diet: Diet) {
   if (diet === 'jain') return d.jain;
@@ -71,11 +71,11 @@ function scoreDish(d: Dish, r: Restaurant, intent: Intent, profile: Profile) {
   let score = d.rating * 2 + r.rating;
   const reasons: string[] = [];
 
-  if (intent.diet === 'jain') reasons.push('Jain: no onion-garlic ✓');
-  else if (intent.diet === 'veg') reasons.push(`Pure veg ✓ ${intent.dietFromText ? 'as asked' : 'per your profile'}`);
+  if (intent.diet === 'jain') reasons.push('Jain: no onion or garlic');
+  else if (intent.diet === 'veg') reasons.push(`Pure veg, ${intent.dietFromText ? 'as asked' : 'from your profile'}`);
   else if (d.diet === 'nonveg') {
     score += 2;
-    reasons.push('Non-veg ✓');
+    reasons.push('Non-veg');
   }
 
   const wantSpice = intent.spice === 'spicy' ? 3 : intent.spice === 'mild' ? 1 : profile.spice;
@@ -95,8 +95,8 @@ function scoreDish(d: Dish, r: Restaurant, intent: Intent, profile: Profile) {
   if (hits.length) reasons.push(`Hits your craving: ${hits.join(', ')}`);
 
   score += Math.max(0, (intent.maxPrice - d.studentPrice) / 15);
-  reasons.push(`₹${d.studentPrice} student price - within your ₹${intent.maxPrice} budget`);
-  reasons.push(`${r.area} kitchen, ${r.etaMin} min - makes the batch slot`);
+  reasons.push(`₹${d.studentPrice} with student pricing (budget ₹${intent.maxPrice})`);
+  reasons.push(`${r.area} kitchen, ${r.etaMin} min away, makes the drop`);
 
   return { score, reasons: reasons.slice(0, 4) };
 }

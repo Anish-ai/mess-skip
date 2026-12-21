@@ -68,7 +68,7 @@ export default function Checkout() {
     <Screen
       header={<TopBar title="Checkout" subtitle={`${MEALS[meal].label} pre-book · ${hostel.short} batch`} />}
       footer={
-        <Button className="w-full" disabled={!bill || placing} onClick={place}>
+        <Button data-demo="place-order" className="w-full" disabled={!bill || placing} onClick={place}>
           {placing ? (
             <>
               <Loader2 size={18} className="animate-spin" /> Placing order with Swiggy…
@@ -113,7 +113,7 @@ export default function Checkout() {
             ].map((o) => {
               const on = payWith === o.id;
               return (
-                <button key={o.id} disabled={o.disabled} onClick={() => setPayWith(o.id)} className={cx('tap flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3.5 text-left transition-colors disabled:opacity-50', on ? 'border-brand bg-brand-50/50' : 'border-line')}>
+                <button key={o.id} disabled={o.disabled} onClick={() => setPayWith(o.id)} className={cx('tap flex w-full items-center gap-3 rounded-2xl border-2 bg-surface p-3.5 text-left transition-colors disabled:opacity-50', on ? 'border-brand bg-brand-50/50' : 'border-line')}>
                   <span className={cx('grid h-10 w-10 place-items-center rounded-xl', on ? 'bg-brand text-white' : 'bg-canvas text-muted')}>
                     <o.icon size={19} />
                   </span>

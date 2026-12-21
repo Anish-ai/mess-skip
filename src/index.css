@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --color-brand: #fc8019;
@@ -9,6 +10,8 @@
   --color-brand-50: #fff4ec;
   --color-brand-100: #ffe6d3;
   --color-ink: #282c3f;
+  --color-surface: #ffffff;
+  --color-contrast: #262a3b;
   --color-muted: #686b78;
   --color-subtle: #93959f;
   --color-line: #e9e9eb;
@@ -17,8 +20,8 @@
   --color-nonveg: #d93b3b;
   --color-success: #1ba672;
 
-  --shadow-card: 0 1px 2px rgb(40 44 63 / 0.06), 0 4px 14px rgb(40 44 63 / 0.06);
-  --shadow-float: 0 10px 30px rgb(252 128 25 / 0.35);
+  --shadow-card: 0 0 0 1px rgb(40 44 63 / 0.07), 0 1px 2px rgb(40 44 63 / 0.04);
+  --shadow-float: 0 1px 0 rgb(0 0 0 / 0.08);
 }
 
 html, body, #root { height: 100%; }
@@ -30,8 +33,7 @@ html, body, #root { height: 100%; }
 }
 body {
   @apply font-sans text-ink antialiased;
-  background: radial-gradient(1200px 600px at 20% -10%, #ffe6d3 0%, transparent 60%),
-    radial-gradient(900px 500px at 110% 110%, #ffeede 0%, transparent 55%), #f7f5f2;
+  background: #f1efea;
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -64,4 +66,39 @@ body {
   --viz-axis: #93959f;
   --viz-text: #282c3f;
   --viz-text-2: #686b78;
+}
+
+/* Headings and big numbers use the display face. */
+.font-extrabold, .font-display { font-family: var(--font-display); letter-spacing: -0.012em; }
+.font-mono.font-extrabold, .font-mono.font-bold { font-family: var(--font-mono); }
+
+/* ── Dark mode: same roles, stepped for a dark surface ─────────────────── */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #1b1d25;
+  --color-canvas: #121318;
+  --color-ink: #eceef3;
+  --color-muted: #a5a9b8;
+  --color-subtle: #777b8c;
+  --color-line: #2d303c;
+  --color-contrast: #363a4d;
+  --color-brand-50: rgb(252 128 25 / 0.13);
+  --color-brand-100: rgb(252 128 25 / 0.22);
+  --color-amber-50: rgb(242 166 0 / 0.13);
+  --color-amber-200: rgb(242 166 0 / 0.3);
+  --color-amber-600: #f2b23a;
+  --color-amber-700: #f2b23a;
+  --color-amber-900: #f6d58c;
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+html[data-theme="dark"] body { background: #0c0d11; }
+html[data-theme="dark"] .viz-root {
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --viz-grid: #2a2d38;
+  --viz-axis: #8b8f9e;
+  --viz-text: #e8e9ef;
+  --viz-text-2: #a5a9b8;
 }

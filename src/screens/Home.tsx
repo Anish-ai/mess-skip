@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, ChevronDown, ChevronRight, Clock, Footprints, MapPin, Moon, Sparkles, Star, ThumbsUp, Ticket, Truck, Users, UtensilsCrossed, X } from 'lucide-react';
+import { Bell, ChevronDown, ChevronRight, Clock, Footprints, MapPin, ArrowRight, CalendarClock, Moon, Star, ThumbsUp, Ticket, Truck, Users, UtensilsCrossed, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { APP, CAMPUS, LATE_NIGHT, MEALS, PRICING } from '../config';
 import { Card, RewardsBadge, SectionTitle } from '../components/ui';
@@ -74,7 +74,7 @@ function MealCard({ meal, dayIdx, highlight, past }: { meal: MessMealType; dayId
               <button onClick={() => vote(key, 'eat')} className={cx('tap flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[13px] font-bold transition-colors', my === 'eat' ? 'border-success bg-success text-white' : 'border-line text-ink')}>
                 <ThumbsUp size={15} /> I'll eat
               </button>
-              <button onClick={() => vote(key, 'skip')} className={cx('tap flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[13px] font-bold transition-colors', my === 'skip' ? 'border-nonveg bg-nonveg text-white' : 'border-line text-ink')}>
+              <button data-demo="vote-skip" onClick={() => vote(key, 'skip')} className={cx('tap flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[13px] font-bold transition-colors', my === 'skip' ? 'border-nonveg bg-nonveg text-white' : 'border-line text-ink')}>
                 <X size={15} /> Skipping
               </button>
             </div>
@@ -92,7 +92,7 @@ function MealCard({ meal, dayIdx, highlight, past }: { meal: MessMealType; dayId
         </div>
       )}
       {m.closed && (
-        <button onClick={() => go('messoff')} className="tap mt-3 flex w-full items-center justify-between rounded-xl bg-fuchsia-50 px-3 py-2.5 text-left text-[12.5px] font-bold text-fuchsia-700">
+        <button onClick={() => go('messoff')} className="tap mt-3 flex w-full items-center justify-between rounded-xl bg-canvas px-3 py-2.5 text-left text-[12.5px] font-bold text-ink">
           Mess is closed. Plan a Dineout table with your wing <ChevronRight size={16} />
         </button>
       )}
@@ -142,16 +142,16 @@ export default function Home() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const quick = [
-    { icon: Users, title: 'Group skip', sub: 'Wing order, auto-split', color: 'bg-sky-50 text-sky-600', on: () => go('group', { root: true }) },
-    { icon: Moon, title: 'Late-night 11 PM', sub: 'Exam-week study fuel', color: 'bg-indigo-50 text-indigo-600', on: () => startPrebook('latenight', 0) },
-    { icon: UtensilsCrossed, title: 'Sunday mess-off', sub: 'Dineout with friends', color: 'bg-fuchsia-50 text-fuchsia-600', on: () => go('messoff') },
+    { icon: Users, title: 'Group skip', sub: 'Wing order, auto-split', color: 'bg-canvas text-ink', on: () => go('group', { root: true }) },
+    { icon: Moon, title: 'Late-night 11 PM', sub: 'Exam-week study fuel', color: 'bg-canvas text-ink', on: () => startPrebook('latenight', 0) },
+    { icon: UtensilsCrossed, title: 'Sunday mess-off', sub: 'Dineout with friends', color: 'bg-canvas text-ink', on: () => go('messoff') },
     { icon: Ticket, title: 'Mess Pass', sub: `${passCredits} credits left`, color: 'bg-brand-50 text-brand', on: () => go('pass', { root: true }) },
   ];
 
   return (
     <div className="no-scrollbar h-full overflow-y-auto bg-canvas">
       {/* Header */}
-      <div className="bg-white px-4 pb-4 pt-3">
+      <div className="bg-surface px-4 pb-4 pt-3">
         <div className="flex items-center gap-2.5">
           <MapPin size={22} className="shrink-0 text-brand" fill="#fff4ec" />
           <div className="min-w-0 flex-1">
@@ -166,7 +166,7 @@ export default function Home() {
             <Bell size={19} />
             {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[10px] font-extrabold text-white ring-2 ring-white">{unread}</span>}
           </button>
-          <button onClick={() => go('smart', { root: true })} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand to-amber-400 text-[15px] font-extrabold text-white">
+          <button onClick={() => go('smart', { root: true })} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-contrast text-[15px] font-extrabold text-white">
             {profile!.name[0]}
           </button>
         </div>
@@ -180,7 +180,7 @@ export default function Home() {
 
       <div className="space-y-5 px-4 py-4">
         {order && (
-          <button onClick={() => go('tracking')} className="tap flex w-full items-center gap-3 rounded-2xl bg-success px-4 py-3 text-left text-white shadow-lg">
+          <button onClick={() => go('tracking')} className="tap flex w-full items-center gap-3 rounded-2xl bg-success px-4 py-3 text-left text-white shadow-sm">
             <Truck size={20} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13.5px] font-extrabold">{order.pick.dish.name.split(' (')[0]} is booked</span>
@@ -194,14 +194,12 @@ export default function Home() {
 
         {/* Cutoff hero */}
         {target && targetMeal ? (
-          <motion.div initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-brand via-[#fd8c2a] to-[#ffae4f] p-5 text-white shadow-[var(--shadow-float)]">
-            <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" />
-            <div className="absolute -bottom-14 right-10 h-28 w-28 rounded-full bg-white/10" />
+          <motion.div initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="relative overflow-hidden rounded-2xl bg-brand p-5 text-white shadow-[var(--shadow-float)]">
             <div className="relative">
               <div className="text-[12px] font-bold uppercase tracking-wider text-white/85">
-                {day.day}'s {targetMeal} · {day[targetMeal].items[0]}
+                {day.day} {targetMeal} · {hostel.short} mess
               </div>
-              <div className="mt-1 text-[22px] font-extrabold leading-tight">Not feeling it? Skip it.</div>
+              <div className="mt-1 text-[22px] font-extrabold leading-tight">{day[targetMeal].items[0]} again?</div>
               <div className="mt-3 flex items-end gap-3">
                 <div>
                   <div className="whitespace-nowrap text-[11px] font-semibold text-white/80">Pre-book closes at {fmtTime(MEALS[targetMeal].cutoff)}</div>
@@ -214,8 +212,8 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-              <button onClick={() => startPrebook(targetMeal, 0)} className="tap mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-white text-[16px] font-extrabold text-brand shadow-lg">
-                <Sparkles size={19} /> Skip & pick a meal
+              <button data-demo="skip-cta" onClick={() => startPrebook(targetMeal, 0)} className="tap mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-surface text-[16px] font-extrabold text-brand shadow-sm">
+                Skip mess, pick a meal <ArrowRight size={19} />
               </button>
               <div className="mt-2.5 text-center text-[11.5px] font-semibold text-white/85">
                 ₹{PRICING.studentMealRange.min}–{PRICING.studentMealRange.max} meals · delivered {MEALS[targetMeal].slots.map(fmtTime).join(' / ')}
@@ -236,13 +234,13 @@ export default function Home() {
           {flagged && !nudgeHidden && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }}>
               <Card className="relative overflow-hidden p-4">
-                <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-violet-500 to-brand" />
+                <div className="absolute inset-y-0 left-0 w-1 bg-brand" />
                 <div className="flex items-start gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet-600">
-                    <Sparkles size={19} />
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand">
+                    <CalendarClock size={19} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-violet-600">Smart skip</div>
+                    <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-brand">Smart skip</div>
                     <div className="text-[14.5px] font-extrabold leading-snug">
                       {flaggedDay}'s {flagged.meal} is {flagged.item.toLowerCase()}
                     </div>
@@ -255,7 +253,7 @@ export default function Home() {
                   </button>
                 </div>
                 <div className="mt-3 flex gap-2">
-                  <button onClick={() => startPrebook(flagged.meal, flagged.dayOffset)} className="tap flex-1 rounded-xl bg-ink py-2.5 text-[13px] font-bold text-white">
+                  <button onClick={() => startPrebook(flagged.meal, flagged.dayOffset)} className="tap flex-1 rounded-xl bg-contrast py-2.5 text-[13px] font-bold text-white">
                     Pre-book {flaggedDay.toLowerCase()}'s {flagged.meal}
                   </button>
                   <button onClick={() => go('smart', { root: true })} className="tap rounded-xl border border-line px-3 py-2.5 text-[13px] font-bold">
@@ -289,10 +287,10 @@ export default function Home() {
         {/* Mess menu */}
         <div>
           <SectionTitle right={<span className="text-[11px] font-semibold text-subtle">{hostel.short} mess · {day.day}</span>}>Today's mess menu</SectionTitle>
-          <div className="mb-3 grid grid-cols-3 gap-1 rounded-2xl bg-white p-1 shadow-[var(--shadow-card)]">
+          <div className="mb-3 grid grid-cols-3 gap-1 rounded-2xl bg-surface p-1 shadow-[var(--shadow-card)]">
             {MEAL_ORDER.map((m) => (
               <button key={m} onClick={() => setTab(m)} className={cx('relative rounded-xl py-2 text-[13px] font-bold transition-colors', tab === m ? 'text-white' : 'text-muted')}>
-                {tab === m && <motion.span layoutId="mealtab" className="absolute inset-0 rounded-xl bg-ink" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+                {tab === m && <motion.span layoutId="mealtab" className="absolute inset-0 rounded-xl bg-contrast" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
                 <span className="relative">{MEALS[m].label}</span>
               </button>
             ))}

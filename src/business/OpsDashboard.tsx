@@ -36,7 +36,7 @@ function SkipHeatmap({ dayIdx }: { dayIdx: number }) {
                 >
                   {v === null ? 'closed' : `${v}%`}
                   {hover === k && v !== null && (
-                    <span className="pointer-events-none absolute -top-11 left-1/2 z-10 w-max -translate-x-1/2 rounded-lg bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-ink shadow-[0_8px_24px_rgba(40,44,63,0.16)] ring-1 ring-black/5">
+                    <span className="pointer-events-none absolute -top-11 left-1/2 z-10 w-max -translate-x-1/2 rounded-lg bg-surface px-2.5 py-1.5 text-[11.5px] font-semibold text-ink shadow-[0_8px_24px_rgba(40,44,63,0.16)] ring-1 ring-black/5">
                       {row.hostel} · {MEALS[MEALS3[i]].label}: {v}% skip ≈ {Math.round(((HOSTELS.find((h) => h.short === row.hostel)?.residents ?? 500) * v) / 100)} students
                     </span>
                   )}
@@ -78,7 +78,7 @@ export default function OpsDashboard() {
       right={
         <label className="flex items-center gap-2 text-[12.5px] font-bold text-muted">
           Mess day
-          <select value={dayIdx} onChange={(e) => setDayIdx(Number(e.target.value))} className="rounded-xl border border-line bg-white px-3 py-2 text-[13px] font-bold text-ink outline-none focus:border-brand">
+          <select value={dayIdx} onChange={(e) => setDayIdx(Number(e.target.value))} className="rounded-xl border border-line bg-surface px-3 py-2 text-[13px] font-bold text-ink outline-none focus:border-brand">
             {DAYS.map((d, i) => (
               <option key={d} value={i}>
                 {d}
@@ -200,7 +200,7 @@ export default function OpsDashboard() {
         </ChartCard>
       </div>
 
-      <section className="mt-4 rounded-3xl bg-ink p-6 text-white">
+      <section className="mt-4 rounded-2xl bg-contrast p-6 text-white">
         <div className="text-[12px] font-bold uppercase tracking-wider text-white/50">Pilot economics · per month · sample</div>
         <div className="mt-3 grid gap-5 sm:grid-cols-3">
           <div>

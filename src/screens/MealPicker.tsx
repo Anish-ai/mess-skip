@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUp, Bot, Check, CircleCheck, Clock, Loader2, Star } from 'lucide-react';
+import { ArrowUp, Check, CircleCheck, Clock, Loader2, Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { LATE_NIGHT, LATE_NIGHT_PROMPTS, MEALS, QUICK_PROMPTS } from '../config';
 import { pickMeals } from '../agent/mealPicker';
 import { Card, TopBar, VegMark } from '../components/ui';
+import { LogoMark } from '../components/Logo';
 import { getHostel, messMeal, shiftDay } from '../lib/campus';
 import { useNow } from '../lib/clock';
 import { cx, fmtTime, rupee } from '../lib/format';
@@ -16,7 +17,7 @@ function PickCard({ p, rank, slot, onChoose }: { p: MealPick; rank: number; slot
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: rank * 0.12, type: 'spring', stiffness: 260, damping: 24 }}>
       <Card className={cx('overflow-hidden', rank === 0 && 'ring-2 ring-brand')}>
-        {rank === 0 && <div className="bg-brand px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">★ Best match for you</div>}
+        {rank === 0 && <div className="bg-brand px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">Best match</div>}
         <div className="p-4">
           <div className="flex items-start gap-2">
             <VegMark veg={p.dish.diet === 'veg'} className="mt-1" />
@@ -33,7 +34,7 @@ function PickCard({ p, rank, slot, onChoose }: { p: MealPick; rank: number; slot
           <p className="mt-1.5 text-[12px] leading-snug text-subtle">{p.dish.desc}</p>
 
           <div className="mt-3 rounded-2xl bg-success/[0.06] p-3">
-            <div className="mb-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-success">Why this pick</div>
+            <div className="mb-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-success">Why this one</div>
             <ul className="space-y-1">
               {p.reasons.map((r) => (
                 <li key={r} className="flex gap-1.5 text-[12px] leading-snug text-ink/85">
@@ -53,7 +54,7 @@ function PickCard({ p, rank, slot, onChoose }: { p: MealPick; rank: number; slot
                 <Clock size={11} /> {fmtTime(slot)} batch · {rupee(p.bill.total)} all-in
               </div>
             </div>
-            <button onClick={onChoose} className="tap ml-auto h-11 rounded-xl bg-brand px-5 text-[14px] font-extrabold text-white shadow-[var(--shadow-float)]">
+            <button data-demo={`choose-${rank}`} onClick={onChoose} className="tap ml-auto h-11 rounded-xl bg-brand px-5 text-[14px] font-extrabold text-white shadow-[var(--shadow-float)]">
               Choose
             </button>
           </div>
@@ -111,8 +112,8 @@ export default function MealPicker() {
           id: msgId++,
           from: 'agent',
           text: late
-            ? `Late night, ${profile!.name}? 📚 I'll find study-fuel combos from kitchens open till midnight, on the ${hostel.short} ${fmtTime(midSlot)} batch. What do you need?`
-            : `Hey ${profile!.name}! ${messItem} for ${dayWord}'s ${meal}? 😅 Tell me what you're craving. I'll find meals under ₹${profile!.budget} that make the ${hostel.short} ${fmtTime(midSlot)} batch.`,
+            ? `Up late, ${profile!.name}? Only a few kitchens stay open past 10, so tell me what you need and I'll check what can make the ${hostel.short} ${fmtTime(midSlot)} drop.`
+            : `${messItem} for ${dayWord}'s ${meal}, ${profile!.name}. What are you in the mood for? I'll keep it under ₹${profile!.budget} and on the ${hostel.short} ${fmtTime(midSlot)} drop.`,
         },
       ]);
     }
@@ -138,7 +139,7 @@ export default function MealPicker() {
         : `I couldn't find anything matching that from batch-ready kitchens. Try a different craving?`;
       setChat((c) => c.map((m) => (m.id === thinkingId ? { id: m.id, from: 'agent', text: summary, picks } : m)));
     } catch {
-      setChat((c) => c.map((m) => (m.id === thinkingId ? { id: m.id, from: 'agent', text: 'Swiggy is taking longer than usual. Please try again.' } : m)));
+      setChat((c) => c.map((m) => (m.id === thinkingId ? { id: m.id, from: 'agent', text: "Couldn't reach Swiggy just now, so nothing was added to a cart.", retry: t } : m)));
     } finally {
       setBusy(false);
     }
@@ -152,7 +153,7 @@ export default function MealPicker() {
   return (
     <div className="flex h-full flex-col bg-canvas">
       <TopBar
-        title={late ? 'Late-night picker' : 'AI meal picker'}
+        title={late ? 'Late-night order' : 'Pick a meal'}
         subtitle={
           <>
             {late ? `${LATE_NIGHT.title} · ${hostel.short}` : `Skipping ${dayWord}'s ${meal}: ${messItem}`}
@@ -166,15 +167,18 @@ export default function MealPicker() {
           {chat.map((m) => (
             <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cx('flex', m.from === 'user' ? 'justify-end' : 'justify-start')}>
               {m.from === 'user' ? (
-                <div className="max-w-[80%] rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-[14px] font-medium text-white">{m.text}</div>
+                <div className="max-w-[80%] rounded-2xl rounded-br-md bg-contrast px-4 py-2.5 text-[14px] font-medium text-white">{m.text}</div>
               ) : (
                 <div className="w-full">
                   <div className="flex gap-2">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-white">
-                      <Bot size={15} />
-                    </span>
-                    <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-white px-4 py-2.5 text-[14px] leading-snug shadow-[var(--shadow-card)]">
+                    <LogoMark size={28} />
+                    <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-surface px-4 py-2.5 text-[14px] leading-snug shadow-[var(--shadow-card)]">
                       {m.thinking ? <Thinking steps={m.steps ?? []} /> : m.text}
+                      {m.retry && (
+                        <button onClick={() => send(m.retry!)} className="mt-2 block rounded-lg bg-nonveg/10 px-3 py-1.5 text-[12.5px] font-bold text-nonveg">
+                          Try again
+                        </button>
+                      )}
                     </div>
                   </div>
                   {m.picks && m.picks.length > 0 && (
@@ -191,7 +195,7 @@ export default function MealPicker() {
         </AnimatePresence>
       </div>
 
-      <div className="border-t border-line/70 bg-white pb-4 pt-2.5">
+      <div className="border-t border-line/70 bg-surface pb-4 pt-2.5">
         <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-2.5">
           {prompts.map((q) => (
             <button key={q} disabled={busy} onClick={() => send(q)} className="tap shrink-0 rounded-full border border-brand/30 bg-brand-50 px-3 py-1.5 text-[12.5px] font-semibold text-brand disabled:opacity-50">
@@ -206,8 +210,8 @@ export default function MealPicker() {
           }}
           className="mx-4 flex items-center gap-2 rounded-2xl border border-line bg-canvas py-1.5 pl-4 pr-1.5"
         >
-          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={late ? 'e.g. coffee + something filling' : 'e.g. something spicy, veg, under 120'} className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-subtle" />
-          <button disabled={busy || !input.trim()} className="tap grid h-9 w-9 place-items-center rounded-xl bg-brand text-white disabled:bg-subtle/40">
+          <input data-demo="picker-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder={late ? 'e.g. coffee + something filling' : 'e.g. something spicy, veg, under 120'} className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-subtle" />
+          <button data-demo="picker-send" disabled={busy || !input.trim()} className="tap grid h-9 w-9 place-items-center rounded-xl bg-brand text-white disabled:bg-subtle/40">
             {busy ? <Loader2 size={17} className="animate-spin" /> : <ArrowUp size={18} strokeWidth={2.6} />}
           </button>
         </form>

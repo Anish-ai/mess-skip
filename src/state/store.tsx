@@ -27,6 +27,8 @@ export interface ChatMsg {
   picks?: MealPick[];
   steps?: string[];
   thinking?: boolean;
+  /** Prompt to resend when the call failed. */
+  retry?: string;
 }
 
 interface Persisted {

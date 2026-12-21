@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { BellRing, Brain, Plus, Sparkles, X } from 'lucide-react';
+import { BellRing, History, Plus, X } from 'lucide-react';
 import { MEALS, SMART_SKIP } from '../config';
 import { Card, SectionTitle } from '../components/ui';
 import { getHostel, messDay, shiftDay, upcomingDislikes } from '../lib/campus';
@@ -13,7 +13,7 @@ const DIET = { veg: 'Veg', nonveg: 'Non-veg', jain: 'Jain' };
 function Toggle({ on, onClick }: { on: boolean; onClick: () => void }) {
   return (
     <button onClick={onClick} className={cx('relative h-6 w-11 shrink-0 rounded-full transition-colors', on ? 'bg-brand' : 'bg-line')} aria-pressed={on}>
-      <motion.span layout transition={{ type: 'spring', stiffness: 500, damping: 30 }} className={cx('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow', on ? 'right-0.5' : 'left-0.5')} />
+      <motion.span layout transition={{ type: 'spring', stiffness: 500, damping: 30 }} className={cx('absolute top-0.5 h-5 w-5 rounded-full bg-surface shadow', on ? 'right-0.5' : 'left-0.5')} />
     </button>
   );
 }
@@ -32,7 +32,7 @@ export default function SmartSkip() {
     if (!f) return;
     notify({
       kind: 'nudge',
-      title: `${dayName(f.dayOffset)}'s ${f.meal} is ${f.item.toLowerCase()} 🥒`,
+      title: `${dayName(f.dayOffset)}'s ${f.meal} is ${f.item.toLowerCase()}`,
       body: `Pre-book something better by ${fmtTime(MEALS[f.meal].cutoff)}? Your top pick is ready.`,
       action: { label: 'Pre-book', screen: f.dayOffset === 1 && f.meal === 'lunch' ? 'nudge' : 'picker' },
     });
@@ -40,9 +40,9 @@ export default function SmartSkip() {
 
   return (
     <div className="no-scrollbar h-full overflow-y-auto bg-canvas">
-      <div className="bg-white px-5 pb-4 pt-4">
+      <div className="bg-surface px-5 pb-4 pt-4">
         <div className="flex items-center gap-3">
-          <div className="grid h-12 w-12 place-items-center rounded-full bg-gradient-to-br from-brand to-amber-400 text-[18px] font-extrabold text-white">{profile!.name[0]}</div>
+          <div className="grid h-12 w-12 place-items-center rounded-full bg-contrast text-[18px] font-extrabold text-white">{profile!.name[0]}</div>
           <div className="min-w-0 flex-1">
             <div className="text-[19px] font-extrabold">{profile!.name}</div>
             <div className="truncate text-[12px] text-muted">{profile!.email}</div>
@@ -57,11 +57,11 @@ export default function SmartSkip() {
       </div>
 
       <div className="space-y-5 px-4 py-4">
-        <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-violet-600 to-indigo-600 p-5 text-white">
-          <Brain size={26} />
-          <div className="mt-2 text-[20px] font-extrabold leading-tight">Smart skip learns what you skip</div>
+        <div className="relative overflow-hidden rounded-2xl bg-contrast p-5 text-white">
+          <History size={22} />
+          <div className="mt-2 text-[20px] font-extrabold leading-tight">Built from your last 13 skips</div>
           <p className="mt-1 text-[12.5px] text-white/85">
-            Every skip vote and pre-book teaches the agent. It reads the mess menu ahead and nudges you the night before, at {fmtTime(SMART_SKIP.nudgeTime)}.
+            Each skip vote and pre-book goes into this list. We check the mess menu 4 days ahead and ping you the night before, around {fmtTime(SMART_SKIP.nudgeTime)}.
           </p>
         </div>
 
@@ -108,11 +108,11 @@ export default function SmartSkip() {
                 </div>
                 <div className="min-w-0 flex-1 truncate text-[13px] font-semibold">{f.item}</div>
                 {f.dayOffset <= 1 ? (
-                  <button onClick={() => startPrebook(f.meal, f.dayOffset)} className="tap rounded-xl bg-ink px-3 py-1.5 text-[12px] font-bold text-white">
+                  <button onClick={() => startPrebook(f.meal, f.dayOffset)} className="tap rounded-xl bg-contrast px-3 py-1.5 text-[12px] font-bold text-white">
                     Pre-book
                   </button>
                 ) : (
-                  <span className="flex items-center gap-1 text-[11px] font-semibold text-violet-600">
+                  <span className="flex items-center gap-1 text-[11px] font-semibold text-brand">
                     <BellRing size={12} /> Nudge set
                   </span>
                 )}
@@ -136,8 +136,8 @@ export default function SmartSkip() {
           </Card>
         </div>
 
-        <button onClick={testNudge} className="tap flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-violet-300 bg-violet-50 py-3 text-[13.5px] font-bold text-violet-700">
-          <Sparkles size={16} /> Preview tonight's {fmtTime(SMART_SKIP.nudgeTime)} nudge
+        <button onClick={testNudge} className="tap flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-brand/40 bg-brand-50 py-3 text-[13.5px] font-bold text-brand">
+          <BellRing size={16} /> Preview tonight's {fmtTime(SMART_SKIP.nudgeTime)} nudge
         </button>
 
         <button onClick={resetDemo} className="w-full py-2 text-center text-[12px] font-semibold text-subtle underline underline-offset-2">

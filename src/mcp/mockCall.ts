@@ -3,6 +3,9 @@ import { activityLog, shortArgs, type McpServer } from './activityLog';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Demo switch: when on, every mock MCP call fails (to show error states). */
+export const faults = { outage: false };
+
 export function randomDelay(scale = 1) {
   return Math.round((MCP_DELAY.min + Math.random() * (MCP_DELAY.max - MCP_DELAY.min)) * scale);
 }
@@ -22,6 +25,7 @@ export async function mcpCall<T>(
   const id = activityLog.start(server, tool, shortArgs(args));
   await sleep(randomDelay(delayScale));
   try {
+    if (faults.outage) throw new Error('timeout: Swiggy MCP did not respond (simulated outage)');
     const result = run();
     activityLog.finish(id, summarize(result));
     return result;

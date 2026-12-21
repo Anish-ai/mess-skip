@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Box, Check, DoorOpen, Footprints, TriangleAlert, Warehouse } from 'lucide-react';
+import { Box, Check, DoorOpen, Soup, Footprints, TriangleAlert, Warehouse } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { MEALS, PRICING } from '../config';
 import { BatchMeter } from '../components/BatchMeter';
@@ -47,14 +47,14 @@ export default function SlotDrop() {
     <Screen
       header={<TopBar title="Slot & drop point" subtitle={`${dayOffset ? 'Tomorrow' : 'Today'} · ${hostel.short} · pre-book by ${fmtTime(MEALS[meal].cutoff)}`} />}
       footer={
-        <Button className="w-full" onClick={next}>
+        <Button data-demo="slot-continue" className="w-full" onClick={next}>
           Continue · {rupee(bill.total)}
         </Button>
       }
     >
       <div className="space-y-5 px-4 py-4">
         <Card className="flex items-center gap-3 p-3.5">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-2xl">🍱</div>
+          <div className="grid h-12 w-12 place-items-center rounded-xl bg-brand-50 text-brand"><Soup size={22} /></div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <VegMark veg={pick.dish.diet === 'veg'} />
@@ -74,7 +74,7 @@ export default function SlotDrop() {
               const on = s === selSlot;
               const n = counts[i] + (on ? 1 : 0);
               return (
-                <button key={s} onClick={() => patch({ slot: s })} className={cx('tap relative rounded-2xl border-2 bg-white p-3 text-left transition-colors', on ? 'border-brand bg-brand-50/60' : 'border-line')}>
+                <button key={s} onClick={() => patch({ slot: s })} className={cx('tap relative rounded-2xl border-2 bg-surface p-3 text-left transition-colors', on ? 'border-brand bg-brand-50/60' : 'border-line')}>
                   {on && (
                     <motion.span layoutId="slotcheck" className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-brand text-white">
                       <Check size={12} strokeWidth={3.5} />
@@ -109,7 +109,7 @@ export default function SlotDrop() {
               const Icon = KIND_ICON[d.kind];
               const saved = mainGate().walkMin - d.walkMin;
               return (
-                <button key={d.id} onClick={() => patch({ dropPointId: d.id })} className={cx('tap flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3.5 text-left transition-colors', on ? 'border-brand bg-brand-50/50' : 'border-line')}>
+                <button key={d.id} data-demo={`drop-${d.id}`} onClick={() => patch({ dropPointId: d.id })} className={cx('tap flex w-full items-center gap-3 rounded-2xl border-2 bg-surface p-3.5 text-left transition-colors', on ? 'border-brand bg-brand-50/50' : 'border-line')}>
                   <span className={cx('grid h-10 w-10 shrink-0 place-items-center rounded-xl', on ? 'bg-brand text-white' : 'bg-canvas text-muted')}>
                     <Icon size={19} />
                   </span>

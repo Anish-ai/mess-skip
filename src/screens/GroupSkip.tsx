@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bot, Check, Copy, Link2, Loader2, MapPin, RefreshCw, Send, Sparkles, Users } from 'lucide-react';
+import { Bot, Check, Copy, Link2, Loader2, MapPin, RefreshCw, Search, Send, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { MEALS, PRICING, WING, WING_FRIENDS } from '../config';
 import { bestDishFor, planGroupOrder, type GroupPlan, type Member } from '../agent/mealPicker';
-import { Button, Card, SectionTitle, VegMark } from '../components/ui';
+import { Button, Card, ErrorNote, SectionTitle, VegMark } from '../components/ui';
 import * as food from '../mcp/swiggyFood';
 import { dropPointsFor, getHostel, messDay, nextBookableMeal } from '../lib/campus';
 import { useNow } from '../lib/clock';
@@ -15,7 +15,7 @@ import type { Diet, Dish } from '../types';
 type Phase = 'start' | 'lobby' | 'planning' | 'cart' | 'placed';
 
 const DIET_LABEL: Record<Diet, string> = { veg: 'Veg', nonveg: 'Non-veg', jain: 'Jain' };
-const AVATAR = ['bg-sky-500', 'bg-violet-500', 'bg-emerald-500', 'bg-rose-500', 'bg-amber-500', 'bg-teal-500'];
+const AVATAR = ['bg-canvas0', 'bg-brand-500', 'bg-emerald-500', 'bg-rose-500', 'bg-amber-500', 'bg-teal-500'];
 
 function Avatar({ name, i, size = 'md' }: { name: string; i: number; size?: 'sm' | 'md' }) {
   return <span className={cx('grid shrink-0 place-items-center rounded-full font-extrabold text-white ring-2 ring-white', AVATAR[i % AVATAR.length], size === 'md' ? 'h-9 w-9 text-[13px]' : 'h-7 w-7 text-[11px]')}>{name[0]}</span>;
@@ -36,6 +36,7 @@ export default function GroupSkip() {
   const [plan, setPlan] = useState<GroupPlan | null>(null);
   const [slot, setSlot] = useState(slots[Math.min(1, slots.length - 1)]);
   const [copied, setCopied] = useState(false);
+  const [err, setErr] = useState('');
   const [placing, setPlacing] = useState(false);
   const [orderId, setOrderId] = useState('');
   const code = useMemo(() => `${hostel.short.slice(0, 3).toUpperCase()}-${WING.name.split(' ')[1]}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`, [hostel.short]);
@@ -57,10 +58,16 @@ export default function GroupSkip() {
 
   const planIt = async () => {
     setPhase('planning');
-    const p = await planGroupOrder(joined, hostel.name, PRICING.studentMealRange.max, batchSize);
-    await food.getBillBreakdown({ cartId: p.cartId, batched: true, batchSize });
-    setPlan(p);
-    setPhase('cart');
+    setErr('');
+    try {
+      const p = await planGroupOrder(joined, hostel.name, PRICING.studentMealRange.max, batchSize);
+      await food.getBillBreakdown({ cartId: p.cartId, batched: true, batchSize });
+      setPlan(p);
+      setPhase('cart');
+    } catch {
+      setErr("Couldn't build the shared cart: Swiggy didn't respond. Your group is still here.");
+      setPhase('lobby');
+    }
   };
 
   const swap = (idx: number) => {
@@ -70,13 +77,21 @@ export default function GroupSkip() {
     if (!alt) return;
     const items = plan.items.map((x, i) => (i === idx ? { ...x, dish: alt as Dish } : x));
     setPlan({ ...plan, items });
-    food.updateCartItems({ restaurantId: plan.restaurant.id, items: items.map((x) => ({ dishId: x.dish.id, qty: 1 })), batchSize }).then(({ cartId }) => setPlan((p) => (p ? { ...p, cartId } : p)));
+    food.updateCartItems({ restaurantId: plan.restaurant.id, items: items.map((x) => ({ dishId: x.dish.id, qty: 1 })), batchSize }).then(({ cartId }) => setPlan((p) => (p ? { ...p, cartId } : p))).catch(() => setErr('Swap saved here but not synced to Swiggy yet.'));
   };
 
   const place = async () => {
     if (!plan) return;
     setPlacing(true);
-    const r = await food.placeFoodOrder({ cartId: plan.cartId, slot: fmtTime(slot), dropPoint: drop.name, payment: 'upi' });
+    setErr('');
+    let r: { orderId: string };
+    try {
+      r = await food.placeFoodOrder({ cartId: plan.cartId, slot: fmtTime(slot), dropPoint: drop.name, payment: 'upi' });
+    } catch {
+      setPlacing(false);
+      setErr('Order not placed and nobody was charged. Try again in a moment.');
+      return;
+    }
     setOrderId(r.orderId);
     setPlacing(false);
     setPhase('placed');
@@ -91,7 +106,7 @@ export default function GroupSkip() {
 
   return (
     <div className="no-scrollbar h-full overflow-y-auto bg-canvas">
-      <div className="bg-white px-5 pb-4 pt-4">
+      <div className="bg-surface px-5 pb-4 pt-4">
         <div className="text-[22px] font-extrabold">Group skip</div>
         <div className="text-[13px] text-muted">
           One shared cart for your room or wing. One drop, auto bill-split.
@@ -101,7 +116,7 @@ export default function GroupSkip() {
       <div className="space-y-4 px-4 py-4">
         {phase === 'start' && (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-            <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-sky-500 to-indigo-500 p-5 text-white shadow-lg">
+            <div className="relative overflow-hidden rounded-2xl bg-contrast p-5 text-white shadow-sm">
               <Users size={28} />
               <div className="mt-3 text-[21px] font-extrabold leading-tight">
                 {messDay(now)[meal].items[0]} {meal === 'dinner' ? 'tonight' : 'today'}? Skip it together.
@@ -120,7 +135,7 @@ export default function GroupSkip() {
                 ['3', 'Single drop at your hostel gate, UPI split requests go out automatically'],
               ].map(([n, t]) => (
                 <div key={n} className="flex items-center gap-3">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-sky-50 text-[11px] font-extrabold text-sky-600">{n}</span>
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-canvas text-[11px] font-extrabold text-ink">{n}</span>
                   {t}
                 </div>
               ))}
@@ -142,7 +157,7 @@ export default function GroupSkip() {
                   {WING.inviteBase}
                   {code}
                 </span>
-                <button onClick={copy} className="tap flex items-center gap-1 rounded-xl bg-ink px-3 py-1.5 text-[12px] font-bold text-white">
+                <button onClick={copy} className="tap flex items-center gap-1 rounded-xl bg-contrast px-3 py-1.5 text-[12px] font-bold text-white">
                   {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? 'Copied' : 'Copy'}
                 </button>
               </div>
@@ -150,7 +165,7 @@ export default function GroupSkip() {
             </Card>
 
             <div>
-              <SectionTitle right={<span className="text-[11px] font-bold text-sky-600">{joined.length} joined</span>}>In this order</SectionTitle>
+              <SectionTitle right={<span className="text-[11px] font-bold text-ink">{joined.length} joined</span>}>In this order</SectionTitle>
               <Card className="divide-y divide-line px-4">
                 <AnimatePresence initial={false}>
                   {joined.map((m, i) => (
@@ -174,6 +189,7 @@ export default function GroupSkip() {
               </Card>
             </div>
 
+            {err && <ErrorNote text={err} onRetry={planIt} />}
             <Button className="w-full" disabled={joined.length < 2 || phase === 'planning'} onClick={planIt}>
               {phase === 'planning' ? (
                 <>
@@ -181,7 +197,7 @@ export default function GroupSkip() {
                 </>
               ) : (
                 <>
-                  <Sparkles size={18} /> Find a kitchen for all {joined.length}
+                  <Search size={18} /> Find one kitchen for all {joined.length}
                 </>
               )}
             </Button>
@@ -229,7 +245,7 @@ export default function GroupSkip() {
               <SectionTitle>Slot & drop</SectionTitle>
               <div className="flex gap-2">
                 {slots.map((s) => (
-                  <button key={s} onClick={() => setSlot(s)} className={cx('tap flex-1 rounded-xl border-2 py-2 text-[13px] font-bold', s === slot ? 'border-brand bg-brand-50 text-brand' : 'border-line bg-white')}>
+                  <button key={s} onClick={() => setSlot(s)} className={cx('tap flex-1 rounded-xl border-2 py-2 text-[13px] font-bold', s === slot ? 'border-brand bg-brand-50 text-brand' : 'border-line bg-surface')}>
                     {fmtTime(s)}
                   </button>
                 ))}
@@ -258,6 +274,7 @@ export default function GroupSkip() {
               </div>
             </Card>
 
+            {err && <ErrorNote text={err} onRetry={place} />}
             <Button className="w-full" disabled={placing} onClick={place}>
               {placing ? <Loader2 size={18} className="animate-spin" /> : <Send size={17} />} Place group order · you pay {rupee(bill.perMember[0])}
             </Button>
@@ -266,8 +283,8 @@ export default function GroupSkip() {
 
         {phase === 'placed' && plan && bill && (
           <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="space-y-4">
-            <div className="rounded-[28px] bg-gradient-to-br from-success to-[#24c088] p-5 text-center text-white">
-              <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white text-success">
+            <div className="rounded-2xl bg-success p-5 text-center text-white">
+              <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-surface text-success">
                 <Check size={30} strokeWidth={3.5} />
               </div>
               <div className="mt-3 text-[20px] font-extrabold">{WING.name} is sorted!</div>

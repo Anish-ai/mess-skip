@@ -23,7 +23,7 @@ export function BatchMeter({ orders }: { orders: number }) {
   const area = `${path} L ${x(cap)} ${H - padB} L ${x(1)} ${H - padB} Z`;
 
   return (
-    <div className="rounded-3xl bg-ink p-4 text-white">
+    <div className="rounded-2xl bg-contrast p-4 text-white">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-[11px] font-bold uppercase tracking-wider text-white/50">Live batch</div>
@@ -77,10 +77,10 @@ export function BatchMeter({ orders }: { orders: number }) {
             <span className="text-brand">{next.need} more order{next.need > 1 ? 's' : ''}</span> and delivery drops to ₹{next.fee} for everyone
           </>
         ) : (
-          <span className="text-emerald-400">₹0 delivery unlocked 🎉 You saved ₹{PRICING.soloDeliveryFee} vs. ordering solo</span>
+          <span className="text-emerald-400">Free delivery unlocked. You save ₹{PRICING.soloDeliveryFee} vs. ordering solo</span>
         )}
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
-          <motion.div className="h-full rounded-full bg-gradient-to-r from-brand to-amber-300" animate={{ width: `${(orders / cap) * 100}%` }} />
+          <motion.div className="h-full rounded-full bg-brand" animate={{ width: `${(orders / cap) * 100}%` }} />
         </div>
         <div className="mt-1 flex justify-between text-[10.5px] text-white/45">
           <span>1 rider · 1 trip</span>

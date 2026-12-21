@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { APP, CAMPUS } from '../config';
 import { cx } from '../lib/format';
+import { Logo } from '../components/Logo';
 
 const NAV = [
   { to: '/ops', label: 'Campus ops' },
@@ -13,20 +14,14 @@ const NAV = [
 export function BizLayout({ title, sub, children, right }: { title: string; sub: string; children: ReactNode; right?: ReactNode }) {
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex max-w-[1240px] items-center gap-4 px-6 py-3">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-[16px] font-extrabold text-white">M</span>
-            <span className="leading-tight">
-              <span className="block text-[15px] font-extrabold">{APP.name}</span>
-              <span className="block text-[11px] font-semibold text-muted">
-                {APP.poweredBy} · {CAMPUS.name}
-              </span>
-            </span>
+          <Link to="/">
+            <Logo sub={`${APP.poweredBy} · ${CAMPUS.name}`} />
           </Link>
           <nav className="ml-4 flex gap-1">
             {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} className={({ isActive }) => cx('rounded-xl px-3.5 py-2 text-[13px] font-bold transition-colors', isActive ? 'bg-ink text-white' : 'text-muted hover:bg-canvas hover:text-ink')}>
+              <NavLink key={n.to} to={n.to} className={({ isActive }) => cx('rounded-xl px-3.5 py-2 text-[13px] font-bold transition-colors', isActive ? 'bg-contrast text-white' : 'text-muted hover:bg-canvas hover:text-ink')}>
                 {n.label}
               </NavLink>
             ))}
