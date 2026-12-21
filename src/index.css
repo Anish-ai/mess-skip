@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-brand: #fc8019;
+  --color-brand-600: #e86f0c;
+  --color-brand-50: #fff4ec;
+  --color-brand-100: #ffe6d3;
+  --color-ink: #282c3f;
+  --color-muted: #686b78;
+  --color-subtle: #93959f;
+  --color-line: #e9e9eb;
+  --color-canvas: #f4f4f6;
+  --color-veg: #0f8a65;
+  --color-nonveg: #d93b3b;
+  --color-success: #1ba672;
+
+  --shadow-card: 0 1px 2px rgb(40 44 63 / 0.06), 0 4px 14px rgb(40 44 63 / 0.06);
+  --shadow-float: 0 10px 30px rgb(252 128 25 / 0.35);
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply font-sans text-ink antialiased;
+  background: radial-gradient(1200px 600px at 20% -10%, #ffe6d3 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 110%, #ffeede 0%, transparent 55%), #f7f5f2;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+.tap { @apply transition-transform active:scale-[0.97]; }
+
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.shimmer { position: relative; overflow: hidden; }
+.shimmer::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+  animation: shimmer 1.3s infinite;
+}
+
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(252 128 25 / 0.45); } 100% { box-shadow: 0 0 0 14px rgb(252 128 25 / 0); } }
+.pulse-ring { animation: pulse-ring 1.6s infinite; }

@@ -1,0 +1,152 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { Bot, RotateCcw } from 'lucide-react';
+import { useState, type ComponentType } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import { APP, CAMPUS } from './config';
+import { AgentPanel } from './components/AgentPanel';
+import { PhoneFrame } from './components/PhoneFrame';
+import { useActivity } from './mcp/activityLog';
+import { cx } from './lib/format';
+import { StoreProvider, useStore, type Screen } from './state/store';
+import Checkout from './screens/Checkout';
+import Confirmation from './screens/Confirmation';
+import Home from './screens/Home';
+import MealPicker from './screens/MealPicker';
+import Onboarding from './screens/Onboarding';
+import SlotDrop from './screens/SlotDrop';
+import Tracking from './screens/Tracking';
+
+const SCREENS: Record<Screen, ComponentType> = {
+  onboarding: Onboarding,
+  home: Home,
+  picker: MealPicker,
+  slot: SlotDrop,
+  checkout: Checkout,
+  confirmed: Confirmation,
+  tracking: Tracking,
+};
+
+const JOURNEY: { screen: Screen[]; label: string; mcp?: string }[] = [
+  { screen: ['onboarding'], label: 'Verify student & set preferences' },
+  { screen: ['home'], label: 'Mess menu, crowd vote & cutoff' },
+  { screen: ['picker'], label: 'AI meal picker', mcp: 'search → menu → cart → bill → coupon' },
+  { screen: ['slot'], label: 'Slot, drop point & batch fee curve' },
+  { screen: ['checkout'], label: 'Checkout with Mess Pass', mcp: 'get_bill_breakdown' },
+  { screen: ['confirmed'], label: 'Order placed', mcp: 'place_food_order' },
+  { screen: ['tracking'], label: 'Batch tracking', mcp: 'track_food_order' },
+];
+
+function ScreenStack() {
+  const { screen, stack, dir } = useStore();
+  const Comp = SCREENS[screen];
+  return (
+    <AnimatePresence initial={false} custom={dir}>
+      <motion.div
+        key={`${screen}-${stack.length}`}
+        custom={dir}
+        className="absolute inset-0"
+        variants={{
+          enter: (d: number) => ({ x: d > 0 ? '100%' : '-30%', opacity: d > 0 ? 1 : 0.6 }),
+          center: { x: 0, opacity: 1 },
+          exit: (d: number) => ({ x: d > 0 ? '-30%' : '100%', opacity: d > 0 ? 0.6 : 1, zIndex: d > 0 ? 0 : 1 }),
+        }}
+        initial="enter"
+        animate="center"
+        exit="exit"
+        transition={{ type: 'tween', ease: [0.32, 0.72, 0, 1], duration: 0.38 }}
+        style={{ zIndex: 1 }}
+      >
+        <Comp />
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+function DemoSidebar() {
+  const { screen, resetDemo } = useStore();
+  const idx = JOURNEY.findIndex((j) => j.screen.includes(screen));
+  return (
+    <aside className="hidden w-[280px] shrink-0 xl:block">
+      <div className="flex items-center gap-2.5">
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand text-lg font-extrabold text-white shadow-[var(--shadow-float)]">M</span>
+        <div>
+          <div className="text-[19px] font-extrabold leading-tight">{APP.name}</div>
+          <div className="text-[12px] font-semibold text-muted">
+            {APP.poweredBy} · {CAMPUS.name}
+          </div>
+        </div>
+      </div>
+      <p className="mt-4 text-[14px] leading-relaxed text-ink/75">
+        Skip a bad mess meal and pre-book a ₹99–129 meal, batched per hostel so delivery costs fall to ₹0. Powered by Swiggy Food & Dineout MCP.
+      </p>
+
+      <div className="mt-7 text-[11px] font-extrabold uppercase tracking-wider text-subtle">Core journey</div>
+      <ol className="mt-3 space-y-1">
+        {JOURNEY.map((j, i) => (
+          <li key={j.label} className={cx('flex gap-3 rounded-xl px-3 py-2 transition-colors', i === idx && 'bg-white shadow-[var(--shadow-card)]')}>
+            <span className={cx('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-extrabold', i < idx ? 'bg-success text-white' : i === idx ? 'bg-brand text-white' : 'bg-line text-muted')}>{i + 1}</span>
+            <span>
+              <span className={cx('block text-[13px] font-bold', i > idx && 'text-muted')}>{j.label}</span>
+              {j.mcp && <span className="block font-mono text-[10.5px] text-brand/80">{j.mcp}</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <button onClick={resetDemo} className="tap mt-6 flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-[12.5px] font-bold text-muted hover:text-ink">
+        <RotateCcw size={14} /> Reset demo
+      </button>
+    </aside>
+  );
+}
+
+function MobileAgentButton({ onOpen }: { onOpen: () => void }) {
+  const entries = useActivity();
+  const running = entries.some((e) => e.status === 'running');
+  const calls = entries.filter((e) => e.status !== 'note').length;
+  return (
+    <button onClick={onOpen} className={cx('tap fixed right-0 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1 rounded-l-2xl bg-ink px-2 py-3 text-[11px] font-bold text-white shadow-xl lg:hidden', running && 'pulse-ring')}>
+      <Bot size={16} className="text-brand" />
+      <span>MCP</span>
+      <span className="text-brand">{calls}</span>
+    </button>
+  );
+}
+
+function PhoneApp() {
+  const [sheet, setSheet] = useState(false);
+  return (
+    <div className="flex h-[100dvh] flex-col lg:h-auto lg:min-h-screen">
+      <main className="flex flex-1 items-stretch justify-center lg:items-center lg:gap-10 lg:px-8 lg:py-8">
+        <DemoSidebar />
+        <PhoneFrame>
+          <ScreenStack />
+        </PhoneFrame>
+        <AgentPanel className="hidden h-[844px] w-[400px] shrink-0 lg:flex" />
+      </main>
+      <footer className="hidden pb-5 text-center text-[12px] font-semibold text-subtle lg:block">{APP.footer}</footer>
+
+      <MobileAgentButton onOpen={() => setSheet(true)} />
+      <AnimatePresence>
+        {sheet && (
+          <>
+            <motion.div className="fixed inset-0 z-40 bg-black/40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSheet(false)} />
+            <motion.div className="fixed inset-x-0 bottom-0 z-50 h-[75dvh] lg:hidden" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 300, damping: 32 }}>
+              <AgentPanel className="h-full rounded-b-none" onClose={() => setSheet(false)} />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <StoreProvider>
+      <Routes>
+        <Route path="*" element={<PhoneApp />} />
+      </Routes>
+    </StoreProvider>
+  );
+}
