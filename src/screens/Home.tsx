@@ -134,7 +134,7 @@ export default function Home() {
       notify({
         kind: 'batch',
         title: `${hostel.short} ${fmtTime(MEALS[targetMeal].slots[1] ?? MEALS[targetMeal].slots[0])} batch is filling up`,
-        body: `${batchNow + 1} orders in. Delivery is ₹0 for everyone. Pre-book closes at ${fmtTime(MEALS[targetMeal].cutoff)}.`,
+        body: `${batchNow} orders in. Delivery is ₹0 for everyone. Pre-book closes at ${fmtTime(MEALS[targetMeal].cutoff)}.`,
         action: { label: 'Pick a meal', screen: 'picker' },
       });
     }, 7000);

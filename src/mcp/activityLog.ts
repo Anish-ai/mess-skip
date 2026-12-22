@@ -3,6 +3,7 @@
  * reasoning note is pushed here and rendered live by <AgentPanel/>.
  */
 import { useSyncExternalStore } from 'react';
+import { clock } from '../lib/clock';
 
 export type McpServer = 'food' | 'dineout' | 'agent';
 
@@ -15,6 +16,8 @@ export interface ActivityEntry {
   result?: string;
   status: 'running' | 'ok' | 'error' | 'note';
   startedAt: number;
+  /** Story-clock time the entry was logged (matches the phone status bar). */
+  simAt?: number;
   ms?: number;
   /** Marks real (non-mock) network calls when USE_REAL_MCP is on. */
   live?: boolean;
@@ -32,7 +35,7 @@ function emit() {
 export const activityLog = {
   start(server: McpServer, tool: string, args: string, live = false): number {
     const id = nextId++;
-    entries.push({ id, server, tool, args, status: 'running', startedAt: Date.now(), live });
+    entries.push({ id, server, tool, args, status: 'running', startedAt: Date.now(), simAt: Date.now() + clock.offset(), live });
     if (entries.length > 120) entries.splice(0, entries.length - 120);
     emit();
     return id;
@@ -44,7 +47,7 @@ export const activityLog = {
     emit();
   },
   note(text: string) {
-    entries.push({ id: nextId++, server: 'agent', tool: 'note', result: text, status: 'note', startedAt: Date.now() });
+    entries.push({ id: nextId++, server: 'agent', tool: 'note', result: text, status: 'note', startedAt: Date.now(), simAt: Date.now() + clock.offset() });
     emit();
   },
   clear() {

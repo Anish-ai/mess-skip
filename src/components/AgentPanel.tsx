@@ -2,7 +2,6 @@ import { motion } from 'framer-motion';
 import { Trash2, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { activityLog, useActivity, type ActivityEntry } from '../mcp/activityLog';
-import { clock } from '../lib/clock';
 import { cx } from '../lib/format';
 
 const SERVER: Record<string, { name: string; color: string }> = {
@@ -13,7 +12,7 @@ const SERVER: Record<string, { name: string; color: string }> = {
 
 /** Timestamps follow the simulated campus clock so they match the phone. */
 function ts(at: number) {
-  const d = new Date(at + (clock.now().getTime() - Date.now()));
+  const d = new Date(at);
   const p = (n: number, w = 2) => String(n).padStart(w, '0');
   return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(), 3)}`;
 }
@@ -23,7 +22,7 @@ function Line({ e }: { e: ActivityEntry }) {
   if (e.status === 'note') {
     return (
       <div className="py-1 text-[#8fa3b8]">
-        <span className="text-white/30">{ts(e.startedAt)}</span> <span className="text-[#7cc4ff]"># </span>
+        <span className="text-white/30">{ts(e.simAt ?? e.startedAt)}</span> <span className="text-[#7cc4ff]"># </span>
         {e.result}
       </div>
     );
@@ -31,7 +30,7 @@ function Line({ e }: { e: ActivityEntry }) {
   return (
     <div className={cx('border-l-2 py-1 pl-2', e.status === 'running' ? 'border-[#ff9a4d] bg-white/[0.03]' : e.status === 'error' ? 'border-red-400/70' : 'border-transparent')}>
       <div className="flex gap-1.5">
-        <span className="shrink-0 text-white/30">{ts(e.startedAt)}</span>
+        <span className="shrink-0 text-white/30">{ts(e.simAt ?? e.startedAt)}</span>
         <span className="shrink-0 text-white/40">→</span>
         <span className="min-w-0">
           <span className="text-white/45">{sv.name}.</span>

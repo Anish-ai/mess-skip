@@ -133,7 +133,7 @@ function HostelStep({ value, onChange, next }: { value: string; onChange: (id: s
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-bold">{h.name}</span>
                 <span className="text-xs text-muted">
-                  {h.residents} residents · {h.gender === 'girls' ? 'Girls hostel' : 'Boys hostel'}
+                  {h.gender === 'girls' ? 'Girls hostel' : 'Boys hostel'}
                 </span>
               </span>
               <span className={cx('grid h-6 w-6 place-items-center rounded-full border-2 transition-colors', on ? 'border-brand bg-brand text-white' : 'border-line')}>{on && <Check size={14} strokeWidth={3} />}</span>

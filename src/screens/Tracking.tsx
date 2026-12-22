@@ -5,6 +5,7 @@ import { MEALS } from '../config';
 import { Button, Card } from '../components/ui';
 import * as food from '../mcp/swiggyFood';
 import { getDropPoint, getHostel } from '../lib/campus';
+import { clock } from '../lib/clock';
 import { addMinutes, cx, fmtTime } from '../lib/format';
 import { useStore } from '../state/store';
 
@@ -22,8 +23,9 @@ export default function Tracking() {
   const r = order?.pick.restaurant;
   const n = order?.batchSize ?? 0;
   const slot = order?.slot ?? '20:30';
-  const prepStart = addMinutes(slot, -(r?.etaMin ?? 30) - 15);
-  const pickup = addMinutes(slot, -(r?.etaMin ?? 30) + 4);
+  // Story timeline for a 20:30 slot: 6:00 lock, 7:47 prep, 8:12 pickup, 8:27 arriving, 8:30 collected.
+  const prepStart = addMinutes(slot, -43);
+  const pickup = addMinutes(slot, -18);
 
   const steps = [
     { key: 'confirmed' as const, icon: CircleCheck, title: 'Batch locked', sub: `${n} orders from ${hostel.short} at ${fmtTime(MEALS[order?.meal ?? 'dinner'].cutoff)}`, time: MEALS[order?.meal ?? 'dinner'].cutoff },
@@ -37,6 +39,7 @@ export default function Tracking() {
   useEffect(() => {
     if (!order) return;
     const s = steps[stage];
+    clock.setTime(s.time, order.dayOffset);
     if (logged.current !== stage) {
       logged.current = stage;
       food.trackOrder({ orderId: order.orderId, stage: s.key, detail: s.title.toLowerCase() }).catch(() => {});

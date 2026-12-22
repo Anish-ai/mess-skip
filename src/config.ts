@@ -85,7 +85,7 @@ export const MEALS: Record<
 > = {
   breakfast: { label: 'Breakfast', messTime: '7:30 – 9:30 AM', cutoff: '06:30', slots: ['07:45', '08:15'], slotBaseOrders: [5, 8] },
   lunch: { label: 'Lunch', messTime: '12:30 – 2:30 PM', cutoff: '11:00', slots: ['12:45', '13:15', '13:45'], slotBaseOrders: [10, 12, 7] },
-  dinner: { label: 'Dinner', messTime: '7:30 – 9:30 PM', cutoff: '18:00', slots: ['20:00', '20:30', '21:00'], slotBaseOrders: [9, 13, 6] },
+  dinner: { label: 'Dinner', messTime: '7:30 – 9:30 PM', cutoff: '18:00', slots: ['20:00', '20:30', '21:00'], slotBaseOrders: [9, 14, 6] },
   latenight: { label: 'Late-night', messTime: 'Mess closed', cutoff: '21:30', slots: ['23:00', '23:30'], slotBaseOrders: [11, 5] },
 };
 
@@ -219,7 +219,7 @@ export const RESTAURANTS: Restaurant[] = [
     bulkReady: true,
     menu: [
       { id: 'd-la-1', name: 'Litti Chokha (4 pc) + Ghee', desc: 'Sattu litti, baingan-aloo chokha, desi ghee, chutney', price: 139, studentPrice: 99, diet: 'veg', jain: false, spice: 2, tags: ['bihari', 'homely', 'filling'], rating: 4.6 },
-      { id: 'd-la-2', name: 'Mirchi Litti Combo', desc: 'Litti with green-chilli chokha, mirchi achaar, raita', price: 149, studentPrice: 109, diet: 'veg', jain: false, spice: 3, tags: ['bihari', 'spicy', 'filling'], rating: 4.5 },
+      { id: 'd-la-2', name: 'Mirchi Litti Combo', desc: 'Litti with green-chilli chokha, mirchi achaar, raita', price: 139, studentPrice: 109, diet: 'veg', jain: false, spice: 3, tags: ['bihari', 'spicy', 'filling'], rating: 4.5 },
       { id: 'd-la-3', name: 'Litti + Mutton Curry', desc: '3 litti with Champaran-style mutton curry', price: 199, studentPrice: 129, diet: 'nonveg', jain: false, spice: 3, tags: ['bihari', 'spicy', 'protein'], rating: 4.6 },
     ],
   },
@@ -251,7 +251,7 @@ export const RESTAURANTS: Restaurant[] = [
     cuisines: ['Chinese', 'Momos'],
     bulkReady: true,
     menu: [
-      { id: 'd-wh-1', name: 'Schezwan Noodles + Manchurian', desc: 'Hakka noodles in schezwan, veg manchurian gravy', price: 149, studentPrice: 109, diet: 'veg', jain: false, spice: 3, tags: ['chinese', 'spicy', 'noodles'], rating: 4.1 },
+      { id: 'd-wh-1', name: 'Schezwan Noodles + Manchurian', desc: 'Hakka noodles in schezwan, veg manchurian gravy', price: 159, studentPrice: 109, diet: 'veg', jain: false, spice: 3, tags: ['chinese', 'spicy', 'noodles'], rating: 4.1 },
       { id: 'd-wh-2', name: 'Veg Momos (8) + Thukpa', desc: 'Steamed momos, light veg thukpa, red chutney', price: 139, studentPrice: 99, diet: 'veg', jain: false, spice: 1, tags: ['chinese', 'light', 'momos'], rating: 4.0 },
       { id: 'd-wh-3', name: 'Chicken Fried Rice + Chilli Chicken', desc: 'Egg-chicken fried rice, dry chilli chicken', price: 179, studentPrice: 129, diet: 'nonveg', jain: false, spice: 3, tags: ['chinese', 'spicy', 'protein'], rating: 4.2 },
     ],
